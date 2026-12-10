@@ -1,2 +1,6 @@
 # Auto detect text files and perform LF normalization
 * text=auto
+*.nbt binary
+*.mca binary
+*.npz binary
+*.dat binary

@@ -179,3 +179,10 @@ cython_debug/
 #  refer to https://docs.cursor.com/context/ignore-files
 .cursorignore
 .cursorindexingignore
+
+# World generation local game binaries and generated map bundles
+/output/maps/
+/generation/assets/*.jar
+/generation/assets/engine.zip
+/generation/output/maps/
+/generation/output/review/

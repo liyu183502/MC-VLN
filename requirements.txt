@@ -16,3 +16,7 @@ torchvision==0.20.1+cu124
 Pillow>=9.1
 av==13.1.0
 psutil
+
+# Offline Minecraft 1.16.5 NBT structure & Anvil world generation (generation/).
+nbtlib==2.0.4
+tqdm
