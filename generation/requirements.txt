@@ -1,0 +1,18 @@
+# MC-VLN on NVIDIA L40 | Ubuntu 22.04 x86_64 | Python 3.10.20
+# Full install (Ubuntu system packages + these Python packages): bash scripts/install-l40.sh
+# System runtime: Java 8, VirtualGL 3.1 with NVIDIA EGL, Xvfb and xauth.
+# The MineStudio simulator engine assets are also required at runtime.
+--extra-index-url https://download.pytorch.org/whl/cu124
+
+# Core versions observed in the L40 experiment environment.
+minestudio==1.1.6
+numpy==1.26.4
+torch==2.5.1+cu124
+
+# Matching CUDA build for PyTorch 2.5.1.
+torchvision==0.20.1+cu124
+
+# Project image processing, video previews and simulator process management.
+Pillow>=9.1
+av==13.1.0
+psutil
