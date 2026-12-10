@@ -1,0 +1,35 @@
+"""从世界生成目录读取地图并生成导航路线。"""
+
+import argparse
+from pathlib import Path
+
+from . import RouteConfig, generate_routes
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--map-dir", required=True, type=Path, help="含 manifest.json 的地图目录")
+    parser.add_argument("--output-dir", type=Path, help="默认写入地图目录下的 routes/")
+    for field in ("num_routes", "seed", "min_steps", "max_steps", "min_anchors", "max_anchors"):
+        parser.add_argument("--" + field.replace("_", "-"), type=int)
+    args = vars(parser.parse_args())
+    directory = args.pop("map_dir")
+    options = {key: value for key, value in args.items() if value is not None}
+    try:
+        config = RouteConfig.from_map_dir(directory, **options)
+        if not config.map_path.exists():
+            if __package__ == "route_generation":
+                from walkable_map.builder import WalkableConfig, generate_walkable_map
+            else:
+                from ..walkable_map.builder import WalkableConfig, generate_walkable_map
+            generate_walkable_map(WalkableConfig(config.map_path.parent))
+        result = generate_routes(config)
+    except (OSError, ValueError, KeyError, TypeError) as error:
+        parser.exit(1, f"路线生成失败：{error}\n")
+    print(f"生成 {len(result.routes)}/{config.num_routes} 条路线：{result.routes_path}")
+    print(f"生成报告：{result.report_path}")
+    return 0 if len(result.routes) == config.num_routes else 1
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
