@@ -71,8 +71,9 @@ def is_walkable(
     ):
         return False
 
+    ix, _, iz = voxel_map.world_to_index(position)
     return (
-        is_support(voxel_map.get_block_name(below))
+        (is_support(voxel_map.get_block_name(below)) or bool(voxel_map.road_surface_xz[ix, iz]))
         and is_clear(voxel_map.get_block_name(feet))
         and is_clear(voxel_map.get_block_name(head))
     )

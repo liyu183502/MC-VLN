@@ -32,7 +32,7 @@ def build_grid(voxel_map: VoxelMap) -> np.ndarray:
 
     # 判断三层方块是否满足通行条件
     walkable = (
-        support[below]
+        (support[below] | voxel_map.road_surface_xz)
         & clear[feet]
         & clear[head]
     )

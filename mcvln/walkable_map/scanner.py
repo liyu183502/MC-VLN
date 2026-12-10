@@ -2,6 +2,7 @@
 
 import json
 from dataclasses import dataclass
+from functools import cached_property
 
 import numpy as np
 
@@ -26,6 +27,29 @@ class VoxelMap:
     @property
     def feet_y(self) -> int:
         return int(self.manifest["world"]["feet_y"])
+
+    @cached_property
+    def road_surface_xz(self) -> np.ndarray:
+        """轴序 (X, Z)，标记路段内与生成清单完全匹配的地表方块。"""
+        width, _, length = self.shape
+        mask = np.zeros((width, length), dtype=bool)
+        road_state = self.manifest["world"].get("road_block")
+        if road_state is None:
+            return mask
+
+        ox, oy, oz = self.origin
+        surface = self.grid[:, self.surface_y - oy, :]
+        matches = self.palette == road_state
+        for segment in self.manifest.get("road_network", {}).get("segments", []):
+            bounds = segment["bbox_xz"]
+            x0, z0 = bounds["min"]
+            x1, z1 = bounds["max"]
+            if not (ox <= x0 <= x1 < ox + width and oz <= z0 <= z1 < oz + length):
+                raise ValueError(f"Road segment outside voxel bounds: {bounds}")
+            xs = slice(x0 - ox, x1 - ox + 1)
+            zs = slice(z0 - oz, z1 - oz + 1)
+            mask[xs, zs] = matches[surface[xs, zs]]
+        return mask
 
     def world_to_index(self, position: tuple[int, int, int]):
         """将世界坐标转换为数组下标。"""
