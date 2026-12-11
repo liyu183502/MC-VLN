@@ -52,7 +52,7 @@ mc_template/library/       可重复使用的模板库
 | `mc_template/` | 提取结构 NBT，分析材料和入口，构建、筛选和校验模板库。模板相关测试在 `mc_template/tests/`。 |
 | `mc_template/library/` | `structures/` 保存原始 NBT，`templates.json` 是完整索引，`worldgen_templates.json` 是候选索引，`metadata.json` 记录来源和统计。 |
 | `generation/` | 从模板库挑选建筑、旋转并布局、铺设道路、导出和校验地图。地图相关测试在 `generation/tests/`。 |
-| `mc_common/` | 两个模块共用的 NBT 解码、方块常量、默认路径和命令行辅助代码。 |
+| `utils/` | 两个模块共用的 NBT 解码、方块常量、默认路径和命令行辅助代码。 |
 
 ### 重建或更换模板库
 

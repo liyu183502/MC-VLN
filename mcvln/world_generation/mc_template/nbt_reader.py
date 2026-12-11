@@ -6,8 +6,8 @@ from typing import BinaryIO
 
 import nbtlib
 
-from mc_common.blocks import AIR
-from mc_common.nbt import final_grid, read_root, structure_palettes, structure_size
+from utils.blocks import AIR
+from utils.nbt import final_grid, read_root, structure_palettes, structure_size
 from .entrances import infer_navigation
 
 

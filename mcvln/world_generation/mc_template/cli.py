@@ -4,9 +4,9 @@ import argparse
 from pathlib import Path
 from zipfile import ZipFile
 
-from mc_common.cli import CommandParser, execute
-from mc_common.config import DEFAULT_JAR, DEFAULT_OUTPUT
-from mc_common.nbt import read_size
+from utils.cli import CommandParser, execute
+from utils.config import DEFAULT_JAR, DEFAULT_OUTPUT
+from utils.nbt import read_size
 from .exporter import build, filter_library, verify
 from .extractor import iter_structure_entries
 

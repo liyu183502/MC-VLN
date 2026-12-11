@@ -2,7 +2,7 @@
 
 from collections import deque
 
-from mc_common.blocks import AIR, VOID
+from utils.blocks import AIR, VOID
 
 _DIR = {"east": (1, 0), "south": (0, 1), "west": (-1, 0), "north": (0, -1)}
 _OPPOSITE = {"east": "west", "south": "north", "west": "east", "north": "south"}

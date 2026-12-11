@@ -6,7 +6,7 @@ import secrets
 from dataclasses import dataclass, field, fields
 from pathlib import Path
 
-from mc_common.config import DEFAULT_OUTPUT
+from utils.config import DEFAULT_OUTPUT
 from .block_registry import blocks_motion
 from .rotator import FORBIDDEN, format_block_state, parse_block_state
 

@@ -5,8 +5,8 @@ from copy import deepcopy
 
 import nbtlib
 
-from mc_common.blocks import AIR, VOID
-from mc_common.nbt import final_grid, structure_palettes, read_root, structure_size
+from utils.blocks import AIR, VOID
+from utils.nbt import final_grid, structure_palettes, read_root, structure_size
 from .geometry import rotate_direction, rotate_pos
 
 STATE = re.compile(r"([a-z0-9_.-]+:[a-z0-9_./-]+)(?:\[([a-z0-9_]+=[a-z0-9_-]+(?:,[a-z0-9_]+=[a-z0-9_-]+)*)\])?")

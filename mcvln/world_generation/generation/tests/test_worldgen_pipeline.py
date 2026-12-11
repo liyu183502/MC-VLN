@@ -9,7 +9,7 @@ from unittest.mock import patch
 
 import numpy as np
 
-from mc_common.config import DEFAULT_OUTPUT, PROJECT_ROOT
+from utils.config import DEFAULT_OUTPUT, PROJECT_ROOT
 from generation import WorldSpec, generate_world, verify_generated_map
 from generation.anvil_exporter import pack_values, unpack_values
 

@@ -9,7 +9,7 @@ from collections import defaultdict
 import numpy as np
 from nbtlib import Byte, Compound, File, Float, Int, IntArray, List, Long, LongArray, String
 
-from mc_common.nbt import NBTBuffer
+from utils.nbt import NBTBuffer
 from .block_registry import blocks_motion
 from .rotator import FORBIDDEN, format_block_state, parse_block_state
 

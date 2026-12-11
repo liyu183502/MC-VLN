@@ -7,7 +7,7 @@ from pathlib import Path
 
 import numpy as np
 
-from mc_common.nbt import read_root
+from utils.nbt import read_root
 from .anvil_exporter import DATA_VERSION, decode_region_blocks
 from .geometry import approach, overlaps, road_box
 from .layout import INSTANCE_FIELDS

@@ -8,9 +8,9 @@ from zipfile import ZipFile
 import nbtlib as nbt
 
 from mc_template.extractor import iter_structure_entries, read_template
-from mc_common import nbt as nbt_io
+from utils import nbt as nbt_io
 from mc_template import nbt_reader
-from mc_common.config import DEFAULT_JAR
+from utils.config import DEFAULT_JAR
 from mc_template.classifier import classify_path, selection, worldgen_templates
 from mc_template.entrances import infer_navigation
 

@@ -10,7 +10,7 @@ import unittest
 from unittest.mock import patch
 from zipfile import ZipFile
 
-from mc_common.config import PROJECT_ROOT
+from utils.config import PROJECT_ROOT
 from mc_template.exporter import build, filter_library, verify
 from mc_template.tests.test_structures import encode, fixture
 

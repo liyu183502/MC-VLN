@@ -5,7 +5,7 @@ from pathlib import Path
 
 import nbtlib as nbt
 
-from mc_common.config import DEFAULT_JAR, DEFAULT_OUTPUT
+from utils.config import DEFAULT_JAR, DEFAULT_OUTPUT
 from mc_template.exporter import build
 from generation.geometry import rotate_pos
 from generation.rotator import (FORBIDDEN, parse_block_state, read_template, rotate_properties,

@@ -3,7 +3,7 @@
 import json
 from pathlib import Path
 
-from mc_common.cli import CommandParser, execute
+from utils.cli import CommandParser, execute
 from . import generate_world, verify_generated_map
 from .spec import add_generate_args, from_args
 

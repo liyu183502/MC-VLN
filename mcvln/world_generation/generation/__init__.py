@@ -7,7 +7,7 @@ import shutil
 from pathlib import Path
 from uuid import uuid4
 
-from mc_common.config import DEFAULT_OUTPUT
+from utils.config import DEFAULT_OUTPUT
 from .anvil_exporter import write_world
 from .canvas import build_canvas
 from .layout import layout

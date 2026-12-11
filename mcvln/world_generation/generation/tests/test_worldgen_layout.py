@@ -3,7 +3,7 @@ import random
 import unittest
 from itertools import combinations
 
-from mc_common.config import DEFAULT_OUTPUT
+from utils.config import DEFAULT_OUTPUT
 from generation.geometry import overlaps
 from generation.layout import layout
 from generation.sampler import sample
