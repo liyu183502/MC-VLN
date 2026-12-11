@@ -2,7 +2,7 @@
 
 ## 1. 模块介绍
 
-`walkable_map` 负责将 Minecraft 世界生成模块输出的三维方块数据转换为二维可通行地图，为后续地标提取、原子路线生成和路径规划提供基础数据。
+`walkable_map` 负责将 Minecraft 世界生成模块输出的三维方块数据转换为二维可通行地图，并写入同一地图目录的 `walkable_map.json`。路线生成模块将它与 `manifest.json` 配对，验证锚点和道路连接，直接生成完整长路线。
 
 当前世界以超平坦世界为基础，第一版仅支持固定高度的地面导航，不考虑跳跃、游泳、攀爬和多层建筑导航。
 
@@ -24,7 +24,7 @@ walkable_map/
 本模块读取世界生成模块输出的同一地图目录：
 
 ```text
-world_0001/
+demo/
 ├── world/             # Minecraft 世界存档
 ├── voxels.npz         # 三维方块数据
 └── manifest.json      # 世界语义清单
@@ -84,10 +84,10 @@ world_0001/
 
 ## 5. 输出数据
 
-生成的地图保存在原世界目录：
+生成的可通行地图与输入的 `manifest.json` 位于同一地图目录：
 
 ```text
-world_0001/
+demo/
 ├── world/
 ├── voxels.npz
 ├── manifest.json
@@ -98,7 +98,7 @@ world_0001/
 
 ```json
 {
-    "world_id": "world_0001",
+    "world_id": "demo",
     "origin": [0, 5, 0],
     "width": 4,
     "length": 3,
@@ -114,11 +114,11 @@ world_0001/
 
 | 字段 | 含义 |
 |---|---|
-| world_id | 世界唯一标识 |
-| origin | 地图对应的世界坐标原点 |
+| `world_id` | 地图目录名，示例中为 `demo` |
+| `origin` | 二维网格原点的世界坐标 `[min_x, feet_y, min_z]`，Y 为玩家脚部高度 |
 | width | X 方向尺寸 |
 | length | Z 方向尺寸 |
-| grid | 二维 01 可通行矩阵 |
+| `grid` | 按 `grid[z][x]` 访问，共 `length` 行，每行 `width` 列 |
 
 世界坐标转换：
 
@@ -130,12 +130,14 @@ world_z = z + origin[2]
 
 ## 6. 调用方式
 
+从仓库根目录运行以下 Python 示例，读取世界生成 README 中的示例地图。
+
 ```python
-from walkable_map.config import WalkableConfig
-from walkable_map.builder import generate_walkable_map
+from mcvln.walkable_map.config import WalkableConfig
+from mcvln.walkable_map.builder import generate_walkable_map
 
 config = WalkableConfig(
-    map_dir="output/maps/world_0001"
+    map_dir="mcvln/world_generation/output/maps/demo"
 )
 
 data = generate_walkable_map(config)
@@ -146,27 +148,13 @@ print("Output:", config.output_path)
 
 ## 7. 模块接口关系
 
-```text
-world_generation
-    |
-    | voxels.npz
-    | manifest.json
-    v
-walkable_map
-    |
-    | walkable_map.json
-    v
-landmark
-    |
-    v
-atomic_route
-    |
-    v
-route
-    |
-    v
-instruction
-```
+| 模块 | 输入 | 默认输出（同一地图目录） |
+| --- | --- | --- |
+| `world_generation` | 模板库、生成参数 | `world/`、`voxels.npz`、`manifest.json` |
+| `walkable_map` | `voxels.npz`、`manifest.json` | `walkable_map.json` |
+| `route_generation` | `walkable_map.json`、`manifest.json` | `routes/routes.json`（完整长路线）、`routes/generation_report.json`（生成报告） |
+
+生成完整长路线的命令和 Python 示例见[路线生成 README](../route_generation/README.md)。
 
 ## 8. 当前版本限制
 
@@ -179,7 +167,7 @@ instruction
 
 ## 9. 后续验证
 
-正式接入前需要完成：
+在新地图或新模板上验证时，可检查以下项目。
 
 - 使用真实世界生成产物进行读取测试。
 - 检查世界坐标与数组下标转换。

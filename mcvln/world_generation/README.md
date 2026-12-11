@@ -16,10 +16,26 @@ python -m generation verify-map --map-dir output/maps/demo
 | 在 `output/maps/demo/` 中 | 内容与用途 |
 | --- | --- |
 | `world/` | Minecraft 世界存档，包含 `level.dat` 和 `region/*.mca`。将这个目录交给游戏或模拟器加载。 |
-| `voxels.npz` | 方块网格、原点和调色板。网格按 `(X, Y, Z)` 排列，可用 NumPy 读取。 |
-| `manifest.json` | 出生点、世界边界、建筑位置与朝向、入口坐标和路网，供导航任务读取。 |
+| `voxels.npz` | 方块网格、原点和调色板。网格按 `(X, Y, Z)` 排列，供 `walkable_map` 扫描地面、脚部和头部空间。 |
+| `manifest.json` | 出生点、世界边界、建筑位置与朝向、入口坐标和路网。`walkable_map` 读取导航高度与路面信息，`route_generation` 读取世界边界、建筑入口与道路拓扑。 |
 
-## 两个模块怎样配合
+## 从地图生成长路线
+
+| 模块 | 输入 | 默认输出（同一地图目录） |
+| --- | --- | --- |
+| `world_generation` | 模板库、生成参数 | `world/`、`voxels.npz`、`manifest.json` |
+| `walkable_map` | `voxels.npz`、`manifest.json` | `walkable_map.json` |
+| `route_generation` | `walkable_map.json`、`manifest.json` | `routes/routes.json`（完整长路线）、`routes/generation_report.json`（生成报告） |
+
+上面的示例地图位于仓库的 `mcvln/world_generation/output/maps/demo/`。从**仓库根目录**运行以下命令，路线命令会在缺少 `walkable_map.json` 时先生成它，再采样完整长路线。
+
+```shell
+python -m mcvln.route_generation --map-dir mcvln/world_generation/output/maps/demo --num-routes 10 --seed 42
+```
+
+坐标约定见[可通行地图 README](../walkable_map/README.md)，路线字段和采样参数见[路线生成 README](../route_generation/README.md)。
+
+## 模板库与世界生成怎样配合
 
 ```text
 Minecraft 1.16.5 JAR

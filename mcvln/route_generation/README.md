@@ -16,16 +16,16 @@
 6.  将锚点图上的每条边展开为实际二维网格路径。
 7.  检查完整轨迹并保存长路线数据。
 
-本模块不建立独立的原子路线库。锚点之间的实际网格路径是道路图边的路径表示或按需计算结果，只服务于当前长路线的展开和验收。
+模块直接输出完整长路线。锚点之间的网格路径保存在图边上，用于展开和校验每条路线。
 
 ## 2. 输入数据
 
 本模块读取同一次世界生成任务的配套产物，不得混用不同生成批次的数据。
 
 ``` text
-world_0001/
+demo/
 ├── world/                  # Minecraft 世界存档
-├── voxels.npz              # 三维方块数据（可用于辅助核验）
+├── voxels.npz              # 命令行补建可通行地图时读取
 ├── manifest.json           # 建筑、入口和道路语义信息
 └── walkable_map.json        # 二维可通行地图
 ```
@@ -37,8 +37,9 @@ world_0001/
 -   `1`：该位置满足当前版本的物理可通行规则。
 -   `0`：该位置不可通行。
 
-本项目的 JSON 同时保存 `world_id`、`origin=[min_x, feet_y, min_z]`、`width`、`length` 和 `grid`。加载时会与同目录的世界清单核对原点、导航高度和地图尺寸。
-旧版独立 NPY 输入仍可通过显式构造 `RouteConfig` 使用，调用方须自行提供对应的元数据。
+标准输入为同一地图目录中的 `walkable_map.json` 和 `manifest.json`。按地图目录加载时，`world_id` 应等于目录名。加载器依据清单核对 `origin=[min_x, feet_y, min_z]` 和地图尺寸。`grid` 有 `length` 行（Z），每行有 `width` 列（X）。
+
+如需读取旧版 `.npy` 网格，可在 Python 中显式构造 `RouteConfig`，传入网格和清单路径，并提供 `world_id`、`origin`、`feet_y`。
 
 坐标转换：
 
@@ -310,7 +311,7 @@ A -> (x1,z1) -> (x2,z1) -> B
 命令行默认将结果写入输入地图的 `routes/` 子目录。
 
 ``` text
-world_0001/
+demo/
 └── routes/
     ├── routes.json
     └── generation_report.json
@@ -323,7 +324,7 @@ world_0001/
 ``` json
 {
   "route_id": "route_000001",
-  "world_id": "world_0001",
+  "world_id": "demo",
   "seed": 20261210,
   "start_anchor_id": "building_01_entrance",
   "goal_anchor_id": "building_05_entrance",
@@ -380,7 +381,7 @@ world_0001/
 
 ``` json
 {
-  "world_id": "world_0001",
+  "world_id": "demo",
   "seed": 20261210,
   "total_anchors": 35,
   "valid_anchors": 29,
@@ -422,52 +423,31 @@ world_0001/
 在仓库根目录运行下面的命令，将地图目录换成自己的目录。
 
 ```shell
-python -m mcvln.route_generation --map-dir mcvln/world_generation/output/maps/world_0001 --num-routes 10 --seed 42
+python -m mcvln.route_generation --map-dir mcvln/world_generation/output/maps/demo --num-routes 10 --seed 42
 ```
 
 在仓库的 `mcvln/` 目录运行时，入口为 `python -m route_generation`。命令优先读取 `walkable_map.json`。缺少该文件时，自动调用项目中的 `walkable_map` 从 `voxels.npz` 和 `manifest.json` 生成。默认输出在地图的 `routes/` 子目录，使用 `--output-dir` 可另存一批结果。报告中的 `generated_routes` 是实际生成数，采样不足时命令返回非零状态。
 
-已有可通行地图时也可以从 Python 调用：
+直接调用 Python 接口前，先用可通行模块生成 `walkable_map.json`。`RouteConfig.from_map_dir` 从目录名和清单取得地图元数据，`generate_routes` 读取已有网格。以下示例同样从仓库根目录运行。
 
 ```python
 from mcvln.route_generation import RouteConfig, generate_routes
 
 config = RouteConfig.from_map_dir(
-    "mcvln/world_generation/output/maps/world_0001", num_routes=10, seed=42
+    "mcvln/world_generation/output/maps/demo", num_routes=10, seed=42
 )
 result = generate_routes(config)
 ```
 
 ## 10. 与其他模块的关系
 
-``` text
-world_generation
-       |
-       | voxels.npz
-       | manifest.json
-       v
-walkable_map
-       |
-       | walkable_map.json
-       v
-route_generation
-       |
-       | routes.json
-       | generation_report.json
-       v
-instruction
-       |
-       | 英文导航指令
-       v
-simulator
-       |
-       | RGB / 动作 / 位姿
-       v
-validation
-```
+| 模块 | 输入 | 默认输出（同一地图目录） |
+| --- | --- | --- |
+| `world_generation` | 模板库、生成参数 | `world/`、`voxels.npz`、`manifest.json` |
+| `walkable_map` | `voxels.npz`、`manifest.json` | `walkable_map.json` |
+| `route_generation` | `walkable_map.json`、`manifest.json` | `routes/routes.json`（完整长路线）、`routes/generation_report.json`（生成报告） |
 
-`route_generation` 不负责生成 Minecraft
-世界、修改建筑和道路布局、生成自然语言指令、控制玩家执行路线，也不替代实际环境中的独立验收。
+指令生成可读取完整路线中的锚点序列、网格轨迹和世界坐标。
 
 ## 11. 第一版实现顺序
 
@@ -498,4 +478,3 @@ validation
 ------------------------------------------------------------------------
 
 **核心设计原则：将经过验证的特征锚点作为图顶点，将真实道路连接作为图边；在锚点图上随机生成有预算约束的长路线，再将图边展开为实际网格轨迹，并统一验收。**
-不建立独立原子路线库。
