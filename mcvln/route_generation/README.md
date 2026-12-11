@@ -446,8 +446,9 @@ result = generate_routes(config)
 | `world_generation` | 模板库、生成参数 | `world/`、`voxels.npz`、`manifest.json` |
 | `walkable_map` | `voxels.npz`、`manifest.json` | `walkable_map.json` |
 | `route_generation` | `walkable_map.json`、`manifest.json` | `routes/routes.json`（完整长路线）、`routes/generation_report.json`（生成报告） |
+| `instruction` | `manifest.json`、`routes/routes.json` | `instructions/instructions.json`（英文导航指令） |
 
-指令生成可读取完整路线中的锚点序列、网格轨迹和世界坐标。
+将同一个地图目录传给[指令生成模块](../instruction/README.md)，即可根据路线锚点、逐段步数和世界坐标生成英文导航指令。
 
 ## 11. 第一版实现顺序
 

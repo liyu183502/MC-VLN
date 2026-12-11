@@ -1,0 +1,124 @@
+"""Instruction 生成模块的配置。
+
+默认目录关系::
+
+    map_dir/
+    ├── manifest.json
+    ├── routes/routes.json
+    └── instructions/instructions.json
+
+map_dir 相对构造配置时的工作目录解析。显式传入的其他相对路径
+统一相对 map_dir 解析；默认模板使用本文件同目录的 templates.json。
+
+本模块只组织配置，不读取输入文件、不检查上游数据、不创建输出目录。
+"""
+
+from __future__ import annotations
+
+from dataclasses import dataclass
+from os import PathLike
+from pathlib import Path
+from secrets import randbits
+from typing import Any, Dict, Optional, Union
+
+
+__all__ = ["InstructionConfig"]
+
+PathInput = Union[str, PathLike[str]]
+
+
+def _resolve_path(
+    value: Optional[PathInput], base_dir: Path, default: PathInput
+) -> Path:
+    """展开默认值与用户目录，并返回绝对路径；路径不要求已经存在。"""
+    path = Path(default if value is None else value).expanduser()
+    if not path.is_absolute():
+        path = base_dir / path
+    return path.resolve()
+
+
+@dataclass
+class InstructionConfig:
+    """单批指令生成配置。
+
+    路径字段在构造后统一保存为绝对 Path 对象。
+
+    seed=None 时生成一次 32 位非负整数，并保存在当前实例中。
+    显式指定的种子（包括 0）保持不变。每条路线和每个 variant 的
+    独立随机状态由后续语言生成模块根据这个基础种子派生。
+
+    num_variants 是每条路线生成的英文版本数，默认 1，版本从 0 编号。
+    combine_probability 是相邻事件可以组合时采用组合模板的概率：
+    0 表示使用单事件模板，1 表示有匹配组合时优先采用组合模板。
+    """
+
+    map_dir: PathInput
+    routes_path: Optional[PathInput] = None
+    manifest_path: Optional[PathInput] = None
+    templates_path: Optional[PathInput] = None
+    output_dir: Optional[PathInput] = None
+    seed: Optional[int] = None
+    num_variants: int = 1
+    combine_probability: float = 0.5
+
+    def __post_init__(self) -> None:
+        map_dir = Path(self.map_dir).expanduser().resolve()
+        self.map_dir = map_dir
+        self.routes_path = _resolve_path(
+            self.routes_path, map_dir, Path("routes") / "routes.json"
+        )
+        self.manifest_path = _resolve_path(
+            self.manifest_path, map_dir, "manifest.json"
+        )
+        self.templates_path = _resolve_path(
+            self.templates_path,
+            map_dir,
+            Path(__file__).resolve().with_name("templates.json"),
+        )
+        self.output_dir = _resolve_path(self.output_dir, map_dir, "instructions")
+
+        if self.seed is None:
+            self.seed = randbits(32)
+
+    @classmethod
+    def from_map_dir(
+        cls, map_dir: PathInput, **kwargs: Any
+    ) -> InstructionConfig:
+        """从地图目录构造配置，其余参数与直接构造相同。
+
+        示例::
+
+            config = InstructionConfig.from_map_dir(
+                "mcvln/world_generation/output/maps/demo",
+                num_variants=3,
+                seed=42,
+            )
+
+        本方法只建立路径约定，不读取 manifest.json 或路线文件。
+        """
+        return cls(map_dir=map_dir, **kwargs)
+
+    @property
+    def output_path(self) -> Path:
+        """完整输出文件路径，文件名固定为 instructions.json。"""
+        output_dir = self.output_dir
+        if output_dir is None:
+            output_dir = Path(self.map_dir) / "instructions"
+        return Path(output_dir) / "instructions.json"
+
+    def to_dict(self) -> Dict[str, Any]:
+        """返回可直接写入 JSON 的生效配置。
+
+        保存绝对路径与实际种子，可用 InstructionConfig(**data) 恢复。
+        output_path 由 output_dir 推导，不重复加入构造参数。
+        """
+        return {
+            "map_dir": str(self.map_dir),
+            "routes_path": str(self.routes_path),
+            "manifest_path": str(self.manifest_path),
+            "templates_path": str(self.templates_path),
+            "output_dir": str(self.output_dir),
+            "seed": self.seed,
+            "num_variants": self.num_variants,
+            "combine_probability": self.combine_probability,
+        }

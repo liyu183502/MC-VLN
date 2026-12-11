@@ -1,0 +1,128 @@
+"""Instruction 模块的命令行入口。
+
+从仓库根目录运行::
+
+    python -m mcvln.instruction --map-dir mcvln/world_generation/output/maps/demo
+
+从包含 instruction/ 的目录运行::
+
+    python -m instruction --map-dir path/to/map --seed 42 --json-stdout
+
+路径和默认种子沿用 InstructionConfig。仅检查命令行参数的取值范围，
+不增加场景或路线核验；导入本文件不会读取输入文件或开始生成。
+"""
+
+from __future__ import annotations
+
+import argparse
+import json
+import sys
+from typing import Optional, Sequence
+
+from .config import InstructionConfig
+from .generator import generate_instructions
+
+
+__all__ = ["main"]
+
+
+def _positive_int(value: str) -> int:
+    try:
+        number = int(value)
+    except ValueError:
+        raise argparse.ArgumentTypeError("must be a positive integer") from None
+    if number <= 0:
+        raise argparse.ArgumentTypeError("must be a positive integer")
+    return number
+
+
+def _probability(value: str) -> float:
+    try:
+        number = float(value)
+    except ValueError:
+        raise argparse.ArgumentTypeError("must be a number between 0 and 1") from None
+    if not 0.0 <= number <= 1.0:
+        raise argparse.ArgumentTypeError("must be a number between 0 and 1")
+    return number
+
+
+def _build_parser() -> argparse.ArgumentParser:
+    parser = argparse.ArgumentParser(
+        description="Generate English navigation instructions from a Minecraft map and its routes.",
+        formatter_class=argparse.ArgumentDefaultsHelpFormatter,
+    )
+    parser.add_argument(
+        "--map-dir", required=True,
+        help="Map directory; a relative path is resolved from the current working directory.",
+    )
+    parser.add_argument(
+        "--routes-path", default=None,
+        help="Routes JSON path, relative to map-dir unless absolute; default: routes/routes.json.",
+    )
+    parser.add_argument(
+        "--manifest-path", default=None,
+        help="Manifest JSON path, relative to map-dir unless absolute; default: manifest.json.",
+    )
+    parser.add_argument(
+        "--templates-path", default=None,
+        help="Template JSON path, relative to map-dir unless absolute; default: bundled templates.json.",
+    )
+    parser.add_argument(
+        "--output-dir", default=None,
+        help="Output directory, relative to map-dir unless absolute; default: instructions/.",
+    )
+    parser.add_argument(
+        "--seed", type=int, default=None,
+        help="Base random seed; omitted values are generated once and reported in the result.",
+    )
+    parser.add_argument(
+        "--num-variants", type=_positive_int, default=1,
+        help="Number of language variants per route; must be positive.",
+    )
+    parser.add_argument(
+        "--combine-probability", type=_probability, default=0.5,
+        help="Probability of using an applicable adjacent-event combination, from 0 to 1 inclusive.",
+    )
+    parser.add_argument(
+        "--json-stdout", action="store_true",
+        help="Print one JSON receipt with num_routes, num_instructions, seed and output_path.",
+    )
+    return parser
+
+
+def main(argv: Optional[Sequence[str]] = None) -> int:
+    """运行生成命令；成功返回 0，运行错误返回 1，参数错误由 argparse 返回 2。"""
+    args = _build_parser().parse_args(argv)
+    try:
+        config = InstructionConfig(
+            map_dir=args.map_dir,
+            routes_path=args.routes_path,
+            manifest_path=args.manifest_path,
+            templates_path=args.templates_path,
+            output_dir=args.output_dir,
+            seed=args.seed,
+            num_variants=args.num_variants,
+            combine_probability=args.combine_probability,
+        )
+        result = generate_instructions(config)
+        receipt = {
+            "num_routes": result.num_routes,
+            "num_instructions": result.num_instructions,
+            "seed": result.config["seed"],
+            "output_path": str(result.output_path),
+        }
+        if args.json_stdout:
+            print(json.dumps(receipt, ensure_ascii=False))
+        else:
+            print("Routes: {}".format(receipt["num_routes"]))
+            print("Instructions: {}".format(receipt["num_instructions"]))
+            print("Seed: {}".format(receipt["seed"]))
+            print("Output: {}".format(receipt["output_path"]))
+    except Exception as error:
+        print("instruction: {}".format(error), file=sys.stderr)
+        return 1
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

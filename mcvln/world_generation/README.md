@@ -26,6 +26,7 @@ python -m generation verify-map --map-dir output/maps/demo
 | `world_generation` | 模板库、生成参数 | `world/`、`voxels.npz`、`manifest.json` |
 | `walkable_map` | `voxels.npz`、`manifest.json` | `walkable_map.json` |
 | `route_generation` | `walkable_map.json`、`manifest.json` | `routes/routes.json`（完整长路线）、`routes/generation_report.json`（生成报告） |
+| `instruction` | `manifest.json`、`routes/routes.json` | `instructions/instructions.json`（英文导航指令） |
 
 上面的示例地图位于仓库的 `mcvln/world_generation/output/maps/demo/`。从**仓库根目录**运行以下命令，路线命令会在缺少 `walkable_map.json` 时先生成它，再采样完整长路线。
 

@@ -1,0 +1,747 @@
+{
+  "schema_version": 1,
+  "template_version": "v1",
+  "language": "en",
+  "description": "MC-VLN Instruction 模板库：保留已约定的 core 模板，并补充现有事件中的非入口终点表达。",
+  "slot_conventions": {
+    "road_ref": "完整英文名词短语，例如 the road、the path；不额外添加冠词。",
+    "junction_ref": "完整英文路口指称，例如 the next intersection；顺序词由事件决定。",
+    "building_ref": "完整英文建筑指称，例如 the stone house；名称由事件决定。",
+    "goal_ref": "完整英文目标指称，例如 the end of the road；来自命名目标事件。",
+    "direction": "left 或 right；straight 由独立模板组表达。"
+  },
+  "matching_contract": {
+    "event_model": "NavigationEvent.to_dict()",
+    "event_window": "从当前事件开始，按原有顺序取相邻事件；禁止跳过中间事件。",
+    "event_types": "与 group.event_types 按位置精确匹配。",
+    "consumption": "消耗数量为 len(group.event_types)；组合输出后不再单独输出已消耗的事件。",
+    "conditions": "组条件与模板条件全部同时成立；field 为点分隔字段路径，值须属于 one_of。",
+    "bindings": "event_offset 从 0 开始，相对于当前事件窗口；field 仅作字段读取，不执行表达式。",
+    "required_bindings": "bindings 声明的字段必须是已提供的非空字符串；缺少时该组不适用。",
+    "default_template_conditions": "模板未声明 conditions 时视为空条件。",
+    "goal_semantics": "building_entrance、building、命名道路目标使用各自组，不互相替代。"
+  },
+  "selection_contract": {
+    "strategy": "shuffle_cycle",
+    "scope": "每条 instruction 独立；按模板组及当前可用 template_id 集合维护洗牌队列。",
+    "exhaustion": "队列取完后重新洗牌；不对事件顺序洗牌。",
+    "seed_fields": [
+      "seed",
+      "world_id",
+      "route_id",
+      "variant_id"
+    ],
+    "combination_probability_source": "InstructionConfig.combine_probability",
+    "combination": "存在可用组合组时按配置概率选择组合；否则选择当前事件的单事件组。",
+    "record": [
+      "template_id",
+      "event_id"
+    ]
+  },
+  "goal_coverage": {
+    "building_entrance": {
+      "required_slot": "building_ref",
+      "single": "ARRIVE_ENTRANCE",
+      "combined": "FOLLOW_ARRIVE"
+    },
+    "building": {
+      "required_slot": "building_ref",
+      "single": "ARRIVE_BUILDING",
+      "combined": "FOLLOW_ARRIVE_BUILDING"
+    },
+    "road_endpoint": {
+      "required_slot": "goal_ref",
+      "single": "ARRIVE_NAMED_TARGET",
+      "combined": "FOLLOW_ARRIVE_NAMED_TARGET"
+    },
+    "junction": {
+      "required_slot": "goal_ref",
+      "single": "ARRIVE_NAMED_TARGET",
+      "combined": "FOLLOW_ARRIVE_NAMED_TARGET"
+    },
+    "road_node": {
+      "required_slot": "goal_ref",
+      "single": "ARRIVE_NAMED_TARGET",
+      "combined": "FOLLOW_ARRIVE_NAMED_TARGET"
+    },
+    "position": {
+      "single": null,
+      "combined": null,
+      "note": "当前事件没有语义目标指称；模板库不自动合成目标名称。"
+    }
+  },
+  "groups": {
+    "FOLLOW_START": {
+      "collection": "core",
+      "event_types": [
+        "FOLLOW"
+      ],
+      "conditions": [
+        {
+          "event_offset": 0,
+          "field": "metadata.position",
+          "one_of": [
+            "start"
+          ]
+        }
+      ],
+      "bindings": {
+        "road_ref": {
+          "event_offset": 0,
+          "field": "slots.road_ref"
+        }
+      },
+      "templates": [
+        {
+          "template_id": "follow_start_001",
+          "text": "Follow {road_ref}."
+        },
+        {
+          "template_id": "follow_start_002",
+          "text": "Walk along {road_ref}."
+        },
+        {
+          "template_id": "follow_start_003",
+          "text": "Proceed along {road_ref}."
+        },
+        {
+          "template_id": "follow_start_004",
+          "text": "Make your way along {road_ref}."
+        }
+      ]
+    },
+    "FOLLOW_CONTINUE": {
+      "collection": "core",
+      "event_types": [
+        "FOLLOW"
+      ],
+      "conditions": [
+        {
+          "event_offset": 0,
+          "field": "metadata.position",
+          "one_of": [
+            "continue"
+          ]
+        }
+      ],
+      "bindings": {
+        "road_ref": {
+          "event_offset": 0,
+          "field": "slots.road_ref"
+        }
+      },
+      "templates": [
+        {
+          "template_id": "follow_continue_001",
+          "text": "Continue along {road_ref}."
+        },
+        {
+          "template_id": "follow_continue_002",
+          "text": "Keep following {road_ref}."
+        },
+        {
+          "template_id": "follow_continue_003",
+          "text": "Carry on along {road_ref}."
+        },
+        {
+          "template_id": "follow_continue_004",
+          "text": "Stay on {road_ref}."
+        }
+      ]
+    },
+    "JUNCTION_TURN": {
+      "collection": "core",
+      "event_types": [
+        "JUNCTION"
+      ],
+      "conditions": [
+        {
+          "event_offset": 0,
+          "field": "slots.direction",
+          "one_of": [
+            "left",
+            "right"
+          ]
+        }
+      ],
+      "bindings": {
+        "direction": {
+          "event_offset": 0,
+          "field": "slots.direction"
+        },
+        "junction_ref": {
+          "event_offset": 0,
+          "field": "slots.junction_ref"
+        }
+      },
+      "templates": [
+        {
+          "template_id": "junction_turn_001",
+          "text": "Turn {direction} at {junction_ref}."
+        },
+        {
+          "template_id": "junction_turn_002",
+          "text": "At {junction_ref}, turn {direction}."
+        },
+        {
+          "template_id": "junction_turn_003",
+          "text": "Make a {direction} turn at {junction_ref}."
+        },
+        {
+          "template_id": "junction_turn_004",
+          "text": "Take a {direction} at {junction_ref}."
+        },
+        {
+          "template_id": "junction_turn_005",
+          "text": "When you reach {junction_ref}, turn {direction}."
+        },
+        {
+          "template_id": "junction_turn_006",
+          "text": "On reaching {junction_ref}, turn {direction}."
+        }
+      ]
+    },
+    "JUNCTION_STRAIGHT": {
+      "collection": "core",
+      "event_types": [
+        "JUNCTION"
+      ],
+      "conditions": [
+        {
+          "event_offset": 0,
+          "field": "slots.direction",
+          "one_of": [
+            "straight"
+          ]
+        }
+      ],
+      "bindings": {
+        "junction_ref": {
+          "event_offset": 0,
+          "field": "slots.junction_ref"
+        }
+      },
+      "templates": [
+        {
+          "template_id": "junction_straight_001",
+          "text": "Go straight through {junction_ref}."
+        },
+        {
+          "template_id": "junction_straight_002",
+          "text": "Continue straight through {junction_ref}."
+        },
+        {
+          "template_id": "junction_straight_003",
+          "text": "Proceed straight through {junction_ref}."
+        },
+        {
+          "template_id": "junction_straight_004",
+          "text": "Walk straight through {junction_ref}."
+        },
+        {
+          "template_id": "junction_straight_005",
+          "text": "At {junction_ref}, keep going straight."
+        },
+        {
+          "template_id": "junction_straight_006",
+          "text": "When you reach {junction_ref}, continue straight ahead."
+        }
+      ]
+    },
+    "PASS_BUILDING": {
+      "collection": "core",
+      "event_types": [
+        "PASS_BUILDING"
+      ],
+      "conditions": [],
+      "bindings": {
+        "building_ref": {
+          "event_offset": 0,
+          "field": "slots.building_ref"
+        }
+      },
+      "templates": [
+        {
+          "template_id": "pass_building_001",
+          "text": "Pass {building_ref}."
+        },
+        {
+          "template_id": "pass_building_002",
+          "text": "Walk past {building_ref}."
+        },
+        {
+          "template_id": "pass_building_003",
+          "text": "Go past {building_ref}."
+        },
+        {
+          "template_id": "pass_building_004",
+          "text": "Continue past {building_ref}."
+        },
+        {
+          "template_id": "pass_building_005",
+          "text": "Proceed past {building_ref}."
+        },
+        {
+          "template_id": "pass_building_006",
+          "text": "Keep going past {building_ref}."
+        }
+      ]
+    },
+    "ARRIVE_ENTRANCE": {
+      "collection": "core",
+      "event_types": [
+        "ARRIVE"
+      ],
+      "conditions": [
+        {
+          "event_offset": 0,
+          "field": "metadata.goal_kind",
+          "one_of": [
+            "building_entrance"
+          ]
+        }
+      ],
+      "bindings": {
+        "building_ref": {
+          "event_offset": 0,
+          "field": "slots.building_ref"
+        }
+      },
+      "templates": [
+        {
+          "template_id": "arrive_entrance_001",
+          "text": "Stop just outside the entrance to {building_ref}."
+        },
+        {
+          "template_id": "arrive_entrance_002",
+          "text": "Come to a stop just outside the entrance to {building_ref}."
+        },
+        {
+          "template_id": "arrive_entrance_003",
+          "text": "When you reach the entrance to {building_ref}, stop just outside."
+        },
+        {
+          "template_id": "arrive_entrance_004",
+          "text": "Once you are just outside the entrance to {building_ref}, stop."
+        },
+        {
+          "template_id": "arrive_entrance_005",
+          "text": "Finish the route just outside the entrance to {building_ref}."
+        },
+        {
+          "template_id": "arrive_entrance_006",
+          "text": "End your walk just outside the entrance to {building_ref}."
+        }
+      ]
+    },
+    "FOLLOW_JUNCTION_TURN": {
+      "collection": "core",
+      "event_types": [
+        "FOLLOW",
+        "JUNCTION"
+      ],
+      "conditions": [
+        {
+          "event_offset": 0,
+          "field": "metadata.position",
+          "one_of": [
+            "start",
+            "continue"
+          ]
+        },
+        {
+          "event_offset": 1,
+          "field": "slots.direction",
+          "one_of": [
+            "left",
+            "right"
+          ]
+        }
+      ],
+      "bindings": {
+        "road_ref": {
+          "event_offset": 0,
+          "field": "slots.road_ref"
+        },
+        "junction_ref": {
+          "event_offset": 1,
+          "field": "slots.junction_ref"
+        },
+        "direction": {
+          "event_offset": 1,
+          "field": "slots.direction"
+        }
+      },
+      "templates": [
+        {
+          "template_id": "follow_junction_turn_001",
+          "text": "Follow {road_ref} to {junction_ref} and turn {direction}."
+        },
+        {
+          "template_id": "follow_junction_turn_002",
+          "text": "Walk along {road_ref} until you reach {junction_ref}, then turn {direction}."
+        },
+        {
+          "template_id": "follow_junction_turn_003",
+          "text": "Continue along {road_ref} to {junction_ref}, where you should turn {direction}.",
+          "conditions": [
+            {
+              "event_offset": 0,
+              "field": "metadata.position",
+              "one_of": [
+                "continue"
+              ]
+            }
+          ]
+        },
+        {
+          "template_id": "follow_junction_turn_004",
+          "text": "Keep following {road_ref} until you reach {junction_ref}, then make a {direction} turn.",
+          "conditions": [
+            {
+              "event_offset": 0,
+              "field": "metadata.position",
+              "one_of": [
+                "continue"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "FOLLOW_JUNCTION_STRAIGHT": {
+      "collection": "core",
+      "event_types": [
+        "FOLLOW",
+        "JUNCTION"
+      ],
+      "conditions": [
+        {
+          "event_offset": 0,
+          "field": "metadata.position",
+          "one_of": [
+            "start",
+            "continue"
+          ]
+        },
+        {
+          "event_offset": 1,
+          "field": "slots.direction",
+          "one_of": [
+            "straight"
+          ]
+        }
+      ],
+      "bindings": {
+        "road_ref": {
+          "event_offset": 0,
+          "field": "slots.road_ref"
+        },
+        "junction_ref": {
+          "event_offset": 1,
+          "field": "slots.junction_ref"
+        }
+      },
+      "templates": [
+        {
+          "template_id": "follow_junction_straight_001",
+          "text": "Follow {road_ref} to {junction_ref} and continue straight through it."
+        },
+        {
+          "template_id": "follow_junction_straight_002",
+          "text": "Keep following {road_ref} until you reach {junction_ref}, then go straight ahead.",
+          "conditions": [
+            {
+              "event_offset": 0,
+              "field": "metadata.position",
+              "one_of": [
+                "continue"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "FOLLOW_ARRIVE": {
+      "collection": "core",
+      "event_types": [
+        "FOLLOW",
+        "ARRIVE"
+      ],
+      "conditions": [
+        {
+          "event_offset": 0,
+          "field": "metadata.position",
+          "one_of": [
+            "start",
+            "continue"
+          ]
+        },
+        {
+          "event_offset": 1,
+          "field": "metadata.goal_kind",
+          "one_of": [
+            "building_entrance"
+          ]
+        }
+      ],
+      "bindings": {
+        "road_ref": {
+          "event_offset": 0,
+          "field": "slots.road_ref"
+        },
+        "building_ref": {
+          "event_offset": 1,
+          "field": "slots.building_ref"
+        }
+      },
+      "templates": [
+        {
+          "template_id": "follow_arrive_001",
+          "text": "Follow {road_ref} to {building_ref} and stop just outside its entrance."
+        },
+        {
+          "template_id": "follow_arrive_002",
+          "text": "Walk along {road_ref} until you reach {building_ref}, then stop just outside its entrance."
+        },
+        {
+          "template_id": "follow_arrive_003",
+          "text": "Continue along {road_ref} to {building_ref}, stopping just outside its entrance.",
+          "conditions": [
+            {
+              "event_offset": 0,
+              "field": "metadata.position",
+              "one_of": [
+                "continue"
+              ]
+            }
+          ]
+        },
+        {
+          "template_id": "follow_arrive_004",
+          "text": "Make your way along {road_ref} to {building_ref} and come to a stop just outside its entrance."
+        }
+      ]
+    },
+    "ARRIVE_BUILDING": {
+      "collection": "goal_extensions",
+      "event_types": [
+        "ARRIVE"
+      ],
+      "conditions": [
+        {
+          "event_offset": 0,
+          "field": "metadata.goal_kind",
+          "one_of": [
+            "building"
+          ]
+        }
+      ],
+      "bindings": {
+        "building_ref": {
+          "event_offset": 0,
+          "field": "slots.building_ref"
+        }
+      },
+      "templates": [
+        {
+          "template_id": "arrive_building_001",
+          "text": "Stop when you reach {building_ref}."
+        },
+        {
+          "template_id": "arrive_building_002",
+          "text": "Come to a stop at {building_ref}."
+        },
+        {
+          "template_id": "arrive_building_003",
+          "text": "Once you reach {building_ref}, stop."
+        },
+        {
+          "template_id": "arrive_building_004",
+          "text": "Finish the route at {building_ref}."
+        },
+        {
+          "template_id": "arrive_building_005",
+          "text": "End your walk at {building_ref}."
+        },
+        {
+          "template_id": "arrive_building_006",
+          "text": "Make {building_ref} your final stop."
+        }
+      ]
+    },
+    "ARRIVE_NAMED_TARGET": {
+      "collection": "goal_extensions",
+      "event_types": [
+        "ARRIVE"
+      ],
+      "conditions": [
+        {
+          "event_offset": 0,
+          "field": "metadata.goal_kind",
+          "one_of": [
+            "road_endpoint",
+            "junction",
+            "road_node"
+          ]
+        }
+      ],
+      "bindings": {
+        "goal_ref": {
+          "event_offset": 0,
+          "field": "slots.goal_ref"
+        }
+      },
+      "templates": [
+        {
+          "template_id": "arrive_named_target_001",
+          "text": "Stop at {goal_ref}."
+        },
+        {
+          "template_id": "arrive_named_target_002",
+          "text": "Come to a stop at {goal_ref}."
+        },
+        {
+          "template_id": "arrive_named_target_003",
+          "text": "When you reach {goal_ref}, stop."
+        },
+        {
+          "template_id": "arrive_named_target_004",
+          "text": "Once you reach {goal_ref}, stop."
+        },
+        {
+          "template_id": "arrive_named_target_005",
+          "text": "Finish the route at {goal_ref}."
+        },
+        {
+          "template_id": "arrive_named_target_006",
+          "text": "End your walk at {goal_ref}."
+        }
+      ]
+    },
+    "FOLLOW_ARRIVE_BUILDING": {
+      "collection": "goal_extensions",
+      "event_types": [
+        "FOLLOW",
+        "ARRIVE"
+      ],
+      "conditions": [
+        {
+          "event_offset": 0,
+          "field": "metadata.position",
+          "one_of": [
+            "start",
+            "continue"
+          ]
+        },
+        {
+          "event_offset": 1,
+          "field": "metadata.goal_kind",
+          "one_of": [
+            "building"
+          ]
+        }
+      ],
+      "bindings": {
+        "road_ref": {
+          "event_offset": 0,
+          "field": "slots.road_ref"
+        },
+        "building_ref": {
+          "event_offset": 1,
+          "field": "slots.building_ref"
+        }
+      },
+      "templates": [
+        {
+          "template_id": "follow_arrive_building_001",
+          "text": "Follow {road_ref} to {building_ref} and stop there."
+        },
+        {
+          "template_id": "follow_arrive_building_002",
+          "text": "Walk along {road_ref} until you reach {building_ref}, then stop."
+        },
+        {
+          "template_id": "follow_arrive_building_003",
+          "text": "Continue along {road_ref} to {building_ref} and come to a stop.",
+          "conditions": [
+            {
+              "event_offset": 0,
+              "field": "metadata.position",
+              "one_of": [
+                "continue"
+              ]
+            }
+          ]
+        },
+        {
+          "template_id": "follow_arrive_building_004",
+          "text": "Make your way along {road_ref} to {building_ref}, then stop."
+        }
+      ]
+    },
+    "FOLLOW_ARRIVE_NAMED_TARGET": {
+      "collection": "goal_extensions",
+      "event_types": [
+        "FOLLOW",
+        "ARRIVE"
+      ],
+      "conditions": [
+        {
+          "event_offset": 0,
+          "field": "metadata.position",
+          "one_of": [
+            "start",
+            "continue"
+          ]
+        },
+        {
+          "event_offset": 1,
+          "field": "metadata.goal_kind",
+          "one_of": [
+            "road_endpoint",
+            "junction",
+            "road_node"
+          ]
+        }
+      ],
+      "bindings": {
+        "road_ref": {
+          "event_offset": 0,
+          "field": "slots.road_ref"
+        },
+        "goal_ref": {
+          "event_offset": 1,
+          "field": "slots.goal_ref"
+        }
+      },
+      "templates": [
+        {
+          "template_id": "follow_arrive_named_target_001",
+          "text": "Follow {road_ref} to {goal_ref} and stop there."
+        },
+        {
+          "template_id": "follow_arrive_named_target_002",
+          "text": "Walk along {road_ref} until you reach {goal_ref}, then stop."
+        },
+        {
+          "template_id": "follow_arrive_named_target_003",
+          "text": "Continue along {road_ref} to {goal_ref} and come to a stop.",
+          "conditions": [
+            {
+              "event_offset": 0,
+              "field": "metadata.position",
+              "one_of": [
+                "continue"
+              ]
+            }
+          ]
+        },
+        {
+          "template_id": "follow_arrive_named_target_004",
+          "text": "Make your way along {road_ref} to {goal_ref}, then stop."
+        }
+      ]
+    }
+  }
+}
