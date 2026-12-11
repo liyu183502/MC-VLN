@@ -41,10 +41,10 @@
 ### 命令行
 
 ```shell
-python -m mcvln.instruction --map-dir mcvln/world_generation/output/maps/demo --seed 42 --num-variants 3 --combine-probability 0.5
+python -m mcvln.instruction --map-dir output/maps/demo --seed 42 --num-variants 3 --combine-probability 0.5
 ```
 
-生成完成后，读取 `mcvln/world_generation/output/maps/demo/instructions/instructions.json`。
+生成完成后，读取 `output/maps/demo/instructions/instructions.json`。
 添加 `--json-stdout` 可获得 JSON 回执，字段为 `num_routes`、`num_instructions`、实际 `seed` 和绝对 `output_path`；结果文件仍会保存。
 
 | 参数 | 默认值或含义 |
@@ -69,7 +69,7 @@ CLI 成功退出码为 `0`，运行错误为 `1`，参数错误为 `2`；失败�
 from mcvln.instruction import InstructionConfig, generate_instructions
 
 config = InstructionConfig.from_map_dir(
-    "mcvln/world_generation/output/maps/demo",
+    "output/maps/demo",
     seed=42,
     num_variants=3,
     combine_probability=0.5,
@@ -88,7 +88,7 @@ for item in result.instructions[:3]:
 import json
 from mcvln.instruction import InstructionConfig, generate_from_data
 
-config = InstructionConfig("mcvln/world_generation/output/maps/demo", seed=42)
+config = InstructionConfig("output/maps/demo", seed=42)
 manifest = json.loads(config.manifest_path.read_text(encoding="utf-8"))
 routes = json.loads(config.routes_path.read_text(encoding="utf-8"))
 result = generate_from_data(manifest, routes, config)

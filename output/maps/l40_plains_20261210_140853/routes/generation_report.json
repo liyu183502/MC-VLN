@@ -1,0 +1,44 @@
+{
+  "world_id": "l40_plains_20261210_140853",
+  "seed": 42,
+  "total_anchors": 39,
+  "valid_anchors": 37,
+  "anchor_issues": [
+    {
+      "anchor_id": "building:bldg_005:entrance:bldg_005_ent_0",
+      "reason": "missing or invalid approach_world_pos"
+    },
+    {
+      "anchor_id": "building:bldg_005:entrance:bldg_005_ent_1",
+      "reason": "missing or invalid approach_world_pos"
+    }
+  ],
+  "road_segments_in_manifest": 25,
+  "valid_graph_edges": 35,
+  "graph_issues_count": 4,
+  "road_graph_issues": [
+    {
+      "item_id": "building:bldg_001:entrance:bldg_001_ent_1",
+      "reason": "cannot connect to road segment road_spur_016 within 3 blocks"
+    },
+    {
+      "item_id": "building:bldg_001:entrance:bldg_001_ent_1",
+      "reason": "building approach could not be attached"
+    },
+    {
+      "item_id": "building:bldg_001:entrance:bldg_001_ent_2",
+      "reason": "cannot connect to road segment road_spur_016 within 3 blocks"
+    },
+    {
+      "item_id": "building:bldg_001:entrance:bldg_001_ent_2",
+      "reason": "building approach could not be attached"
+    }
+  ],
+  "requested_routes": 10,
+  "generated_routes": 10,
+  "failed_routes": 0,
+  "validation_passed": 10,
+  "failure_reasons": {
+    "no_feasible_anchor_path": 12
+  }
+}

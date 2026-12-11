@@ -5,7 +5,7 @@
     from mcvln.instruction import InstructionConfig, generate_instructions
 
     config = InstructionConfig.from_map_dir(
-        "mcvln/world_generation/output/maps/demo",
+        "output/maps/demo",
         seed=42,
         num_variants=3,
     )

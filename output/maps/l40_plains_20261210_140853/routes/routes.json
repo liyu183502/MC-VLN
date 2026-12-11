@@ -1,0 +1,4578 @@
+{
+  "world_id": "l40_plains_20261210_140853",
+  "seed": 42,
+  "routes": [
+    {
+      "route_id": "route_000001",
+      "world_id": "l40_plains_20261210_140853",
+      "seed": 2998485882,
+      "start_anchor_id": "building:bldg_001:entrance:bldg_001_ent_0",
+      "goal_anchor_id": "building:bldg_009:entrance:bldg_009_ent_0",
+      "anchor_ids": [
+        "building:bldg_001:entrance:bldg_001_ent_0",
+        "road:node_005",
+        "road:node_006",
+        "road:node_008",
+        "road:node_003",
+        "road:node_002",
+        "building:bldg_009:entrance:bldg_009_ent_0"
+      ],
+      "anchors": [
+        {
+          "anchor_id": "building:bldg_001:entrance:bldg_001_ent_0",
+          "anchor_type": "building_approach",
+          "source_id": "bldg_001",
+          "source_kind": "building",
+          "world_pos": [
+            0,
+            5,
+            6
+          ],
+          "grid_pos": [
+            64,
+            54
+          ]
+        },
+        {
+          "anchor_id": "road:node_005",
+          "anchor_type": "spur_junction",
+          "source_id": "node_005",
+          "source_kind": "road_node",
+          "world_pos": [
+            0,
+            5,
+            8
+          ],
+          "grid_pos": [
+            64,
+            56
+          ]
+        },
+        {
+          "anchor_id": "road:node_006",
+          "anchor_type": "intersection",
+          "source_id": "node_006",
+          "source_kind": "road_node",
+          "world_pos": [
+            8,
+            5,
+            8
+          ],
+          "grid_pos": [
+            72,
+            56
+          ]
+        },
+        {
+          "anchor_id": "road:node_008",
+          "anchor_type": "spur_junction",
+          "source_id": "node_008",
+          "source_kind": "road_node",
+          "world_pos": [
+            8,
+            5,
+            0
+          ],
+          "grid_pos": [
+            72,
+            48
+          ]
+        },
+        {
+          "anchor_id": "road:node_003",
+          "anchor_type": "intersection",
+          "source_id": "node_003",
+          "source_kind": "road_node",
+          "world_pos": [
+            8,
+            5,
+            -8
+          ],
+          "grid_pos": [
+            72,
+            40
+          ]
+        },
+        {
+          "anchor_id": "road:node_002",
+          "anchor_type": "spur_junction",
+          "source_id": "node_002",
+          "source_kind": "road_node",
+          "world_pos": [
+            5,
+            5,
+            -8
+          ],
+          "grid_pos": [
+            69,
+            40
+          ]
+        },
+        {
+          "anchor_id": "building:bldg_009:entrance:bldg_009_ent_0",
+          "anchor_type": "building_approach",
+          "source_id": "bldg_009",
+          "source_kind": "building",
+          "world_pos": [
+            5,
+            5,
+            -10
+          ],
+          "grid_pos": [
+            69,
+            38
+          ]
+        }
+      ],
+      "road_segment_ids": [
+        "road_spur_016",
+        "road_main_005",
+        "road_main_009",
+        "road_main_008",
+        "road_main_003",
+        "road_spur_024"
+      ],
+      "edge_distances": [
+        2,
+        8,
+        8,
+        8,
+        3,
+        2
+      ],
+      "path_grid": [
+        [
+          64,
+          54
+        ],
+        [
+          64,
+          55
+        ],
+        [
+          64,
+          56
+        ],
+        [
+          65,
+          56
+        ],
+        [
+          66,
+          56
+        ],
+        [
+          67,
+          56
+        ],
+        [
+          68,
+          56
+        ],
+        [
+          69,
+          56
+        ],
+        [
+          70,
+          56
+        ],
+        [
+          71,
+          56
+        ],
+        [
+          72,
+          56
+        ],
+        [
+          72,
+          55
+        ],
+        [
+          72,
+          54
+        ],
+        [
+          72,
+          53
+        ],
+        [
+          72,
+          52
+        ],
+        [
+          72,
+          51
+        ],
+        [
+          72,
+          50
+        ],
+        [
+          72,
+          49
+        ],
+        [
+          72,
+          48
+        ],
+        [
+          72,
+          47
+        ],
+        [
+          72,
+          46
+        ],
+        [
+          72,
+          45
+        ],
+        [
+          72,
+          44
+        ],
+        [
+          72,
+          43
+        ],
+        [
+          72,
+          42
+        ],
+        [
+          72,
+          41
+        ],
+        [
+          72,
+          40
+        ],
+        [
+          71,
+          40
+        ],
+        [
+          70,
+          40
+        ],
+        [
+          69,
+          40
+        ],
+        [
+          69,
+          39
+        ],
+        [
+          69,
+          38
+        ]
+      ],
+      "path_world": [
+        [
+          0,
+          5,
+          6
+        ],
+        [
+          0,
+          5,
+          7
+        ],
+        [
+          0,
+          5,
+          8
+        ],
+        [
+          1,
+          5,
+          8
+        ],
+        [
+          2,
+          5,
+          8
+        ],
+        [
+          3,
+          5,
+          8
+        ],
+        [
+          4,
+          5,
+          8
+        ],
+        [
+          5,
+          5,
+          8
+        ],
+        [
+          6,
+          5,
+          8
+        ],
+        [
+          7,
+          5,
+          8
+        ],
+        [
+          8,
+          5,
+          8
+        ],
+        [
+          8,
+          5,
+          7
+        ],
+        [
+          8,
+          5,
+          6
+        ],
+        [
+          8,
+          5,
+          5
+        ],
+        [
+          8,
+          5,
+          4
+        ],
+        [
+          8,
+          5,
+          3
+        ],
+        [
+          8,
+          5,
+          2
+        ],
+        [
+          8,
+          5,
+          1
+        ],
+        [
+          8,
+          5,
+          0
+        ],
+        [
+          8,
+          5,
+          -1
+        ],
+        [
+          8,
+          5,
+          -2
+        ],
+        [
+          8,
+          5,
+          -3
+        ],
+        [
+          8,
+          5,
+          -4
+        ],
+        [
+          8,
+          5,
+          -5
+        ],
+        [
+          8,
+          5,
+          -6
+        ],
+        [
+          8,
+          5,
+          -7
+        ],
+        [
+          8,
+          5,
+          -8
+        ],
+        [
+          7,
+          5,
+          -8
+        ],
+        [
+          6,
+          5,
+          -8
+        ],
+        [
+          5,
+          5,
+          -8
+        ],
+        [
+          5,
+          5,
+          -9
+        ],
+        [
+          5,
+          5,
+          -10
+        ]
+      ],
+      "num_steps": 31
+    },
+    {
+      "route_id": "route_000002",
+      "world_id": "l40_plains_20261210_140853",
+      "seed": 667779376,
+      "start_anchor_id": "road:node_009",
+      "goal_anchor_id": "road:node_005",
+      "anchor_ids": [
+        "road:node_009",
+        "road:node_010",
+        "road:node_011",
+        "road:node_000",
+        "road:node_007",
+        "road:node_004",
+        "road:node_005"
+      ],
+      "anchors": [
+        {
+          "anchor_id": "road:node_009",
+          "anchor_type": "intersection",
+          "source_id": "node_009",
+          "source_kind": "road_node",
+          "world_pos": [
+            -38,
+            5,
+            -8
+          ],
+          "grid_pos": [
+            26,
+            40
+          ]
+        },
+        {
+          "anchor_id": "road:node_010",
+          "anchor_type": "spur_junction",
+          "source_id": "node_010",
+          "source_kind": "road_node",
+          "world_pos": [
+            -30,
+            5,
+            -8
+          ],
+          "grid_pos": [
+            34,
+            40
+          ]
+        },
+        {
+          "anchor_id": "road:node_011",
+          "anchor_type": "spur_junction",
+          "source_id": "node_011",
+          "source_kind": "road_node",
+          "world_pos": [
+            -16,
+            5,
+            -8
+          ],
+          "grid_pos": [
+            48,
+            40
+          ]
+        },
+        {
+          "anchor_id": "road:node_000",
+          "anchor_type": "intersection",
+          "source_id": "node_000",
+          "source_kind": "road_node",
+          "world_pos": [
+            -8,
+            5,
+            -8
+          ],
+          "grid_pos": [
+            56,
+            40
+          ]
+        },
+        {
+          "anchor_id": "road:node_007",
+          "anchor_type": "spur_junction",
+          "source_id": "node_007",
+          "source_kind": "road_node",
+          "world_pos": [
+            -8,
+            5,
+            1
+          ],
+          "grid_pos": [
+            56,
+            49
+          ]
+        },
+        {
+          "anchor_id": "road:node_004",
+          "anchor_type": "intersection",
+          "source_id": "node_004",
+          "source_kind": "road_node",
+          "world_pos": [
+            -8,
+            5,
+            8
+          ],
+          "grid_pos": [
+            56,
+            56
+          ]
+        },
+        {
+          "anchor_id": "road:node_005",
+          "anchor_type": "spur_junction",
+          "source_id": "node_005",
+          "source_kind": "road_node",
+          "world_pos": [
+            0,
+            5,
+            8
+          ],
+          "grid_pos": [
+            64,
+            56
+          ]
+        }
+      ],
+      "road_segment_ids": [
+        "road_main_010",
+        "road_main_011",
+        "road_main_012",
+        "road_main_006",
+        "road_main_007",
+        "road_main_004"
+      ],
+      "edge_distances": [
+        8,
+        14,
+        8,
+        9,
+        7,
+        8
+      ],
+      "path_grid": [
+        [
+          26,
+          40
+        ],
+        [
+          27,
+          40
+        ],
+        [
+          28,
+          40
+        ],
+        [
+          29,
+          40
+        ],
+        [
+          30,
+          40
+        ],
+        [
+          31,
+          40
+        ],
+        [
+          32,
+          40
+        ],
+        [
+          33,
+          40
+        ],
+        [
+          34,
+          40
+        ],
+        [
+          35,
+          40
+        ],
+        [
+          36,
+          40
+        ],
+        [
+          37,
+          40
+        ],
+        [
+          38,
+          40
+        ],
+        [
+          39,
+          40
+        ],
+        [
+          40,
+          40
+        ],
+        [
+          41,
+          40
+        ],
+        [
+          42,
+          40
+        ],
+        [
+          43,
+          40
+        ],
+        [
+          44,
+          40
+        ],
+        [
+          45,
+          40
+        ],
+        [
+          46,
+          40
+        ],
+        [
+          47,
+          40
+        ],
+        [
+          48,
+          40
+        ],
+        [
+          49,
+          40
+        ],
+        [
+          50,
+          40
+        ],
+        [
+          51,
+          40
+        ],
+        [
+          52,
+          40
+        ],
+        [
+          53,
+          40
+        ],
+        [
+          54,
+          40
+        ],
+        [
+          55,
+          40
+        ],
+        [
+          56,
+          40
+        ],
+        [
+          56,
+          41
+        ],
+        [
+          56,
+          42
+        ],
+        [
+          56,
+          43
+        ],
+        [
+          56,
+          44
+        ],
+        [
+          56,
+          45
+        ],
+        [
+          56,
+          46
+        ],
+        [
+          56,
+          47
+        ],
+        [
+          56,
+          48
+        ],
+        [
+          56,
+          49
+        ],
+        [
+          56,
+          50
+        ],
+        [
+          56,
+          51
+        ],
+        [
+          56,
+          52
+        ],
+        [
+          56,
+          53
+        ],
+        [
+          56,
+          54
+        ],
+        [
+          56,
+          55
+        ],
+        [
+          56,
+          56
+        ],
+        [
+          57,
+          56
+        ],
+        [
+          58,
+          56
+        ],
+        [
+          59,
+          56
+        ],
+        [
+          60,
+          56
+        ],
+        [
+          61,
+          56
+        ],
+        [
+          62,
+          56
+        ],
+        [
+          63,
+          56
+        ],
+        [
+          64,
+          56
+        ]
+      ],
+      "path_world": [
+        [
+          -38,
+          5,
+          -8
+        ],
+        [
+          -37,
+          5,
+          -8
+        ],
+        [
+          -36,
+          5,
+          -8
+        ],
+        [
+          -35,
+          5,
+          -8
+        ],
+        [
+          -34,
+          5,
+          -8
+        ],
+        [
+          -33,
+          5,
+          -8
+        ],
+        [
+          -32,
+          5,
+          -8
+        ],
+        [
+          -31,
+          5,
+          -8
+        ],
+        [
+          -30,
+          5,
+          -8
+        ],
+        [
+          -29,
+          5,
+          -8
+        ],
+        [
+          -28,
+          5,
+          -8
+        ],
+        [
+          -27,
+          5,
+          -8
+        ],
+        [
+          -26,
+          5,
+          -8
+        ],
+        [
+          -25,
+          5,
+          -8
+        ],
+        [
+          -24,
+          5,
+          -8
+        ],
+        [
+          -23,
+          5,
+          -8
+        ],
+        [
+          -22,
+          5,
+          -8
+        ],
+        [
+          -21,
+          5,
+          -8
+        ],
+        [
+          -20,
+          5,
+          -8
+        ],
+        [
+          -19,
+          5,
+          -8
+        ],
+        [
+          -18,
+          5,
+          -8
+        ],
+        [
+          -17,
+          5,
+          -8
+        ],
+        [
+          -16,
+          5,
+          -8
+        ],
+        [
+          -15,
+          5,
+          -8
+        ],
+        [
+          -14,
+          5,
+          -8
+        ],
+        [
+          -13,
+          5,
+          -8
+        ],
+        [
+          -12,
+          5,
+          -8
+        ],
+        [
+          -11,
+          5,
+          -8
+        ],
+        [
+          -10,
+          5,
+          -8
+        ],
+        [
+          -9,
+          5,
+          -8
+        ],
+        [
+          -8,
+          5,
+          -8
+        ],
+        [
+          -8,
+          5,
+          -7
+        ],
+        [
+          -8,
+          5,
+          -6
+        ],
+        [
+          -8,
+          5,
+          -5
+        ],
+        [
+          -8,
+          5,
+          -4
+        ],
+        [
+          -8,
+          5,
+          -3
+        ],
+        [
+          -8,
+          5,
+          -2
+        ],
+        [
+          -8,
+          5,
+          -1
+        ],
+        [
+          -8,
+          5,
+          0
+        ],
+        [
+          -8,
+          5,
+          1
+        ],
+        [
+          -8,
+          5,
+          2
+        ],
+        [
+          -8,
+          5,
+          3
+        ],
+        [
+          -8,
+          5,
+          4
+        ],
+        [
+          -8,
+          5,
+          5
+        ],
+        [
+          -8,
+          5,
+          6
+        ],
+        [
+          -8,
+          5,
+          7
+        ],
+        [
+          -8,
+          5,
+          8
+        ],
+        [
+          -7,
+          5,
+          8
+        ],
+        [
+          -6,
+          5,
+          8
+        ],
+        [
+          -5,
+          5,
+          8
+        ],
+        [
+          -4,
+          5,
+          8
+        ],
+        [
+          -3,
+          5,
+          8
+        ],
+        [
+          -2,
+          5,
+          8
+        ],
+        [
+          -1,
+          5,
+          8
+        ],
+        [
+          0,
+          5,
+          8
+        ]
+      ],
+      "num_steps": 54
+    },
+    {
+      "route_id": "route_000003",
+      "world_id": "l40_plains_20261210_140853",
+      "seed": 398340369,
+      "start_anchor_id": "road:node_009",
+      "goal_anchor_id": "building:bldg_005:entrance:bldg_005_ent_2",
+      "anchor_ids": [
+        "road:node_009",
+        "road:node_010",
+        "road:node_011",
+        "road:node_000",
+        "road:node_001",
+        "building:bldg_005:entrance:bldg_005_ent_2"
+      ],
+      "anchors": [
+        {
+          "anchor_id": "road:node_009",
+          "anchor_type": "intersection",
+          "source_id": "node_009",
+          "source_kind": "road_node",
+          "world_pos": [
+            -38,
+            5,
+            -8
+          ],
+          "grid_pos": [
+            26,
+            40
+          ]
+        },
+        {
+          "anchor_id": "road:node_010",
+          "anchor_type": "spur_junction",
+          "source_id": "node_010",
+          "source_kind": "road_node",
+          "world_pos": [
+            -30,
+            5,
+            -8
+          ],
+          "grid_pos": [
+            34,
+            40
+          ]
+        },
+        {
+          "anchor_id": "road:node_011",
+          "anchor_type": "spur_junction",
+          "source_id": "node_011",
+          "source_kind": "road_node",
+          "world_pos": [
+            -16,
+            5,
+            -8
+          ],
+          "grid_pos": [
+            48,
+            40
+          ]
+        },
+        {
+          "anchor_id": "road:node_000",
+          "anchor_type": "intersection",
+          "source_id": "node_000",
+          "source_kind": "road_node",
+          "world_pos": [
+            -8,
+            5,
+            -8
+          ],
+          "grid_pos": [
+            56,
+            40
+          ]
+        },
+        {
+          "anchor_id": "road:node_001",
+          "anchor_type": "spur_junction",
+          "source_id": "node_001",
+          "source_kind": "road_node",
+          "world_pos": [
+            0,
+            5,
+            -8
+          ],
+          "grid_pos": [
+            64,
+            40
+          ]
+        },
+        {
+          "anchor_id": "building:bldg_005:entrance:bldg_005_ent_2",
+          "anchor_type": "building_approach",
+          "source_id": "bldg_005",
+          "source_kind": "building",
+          "world_pos": [
+            0,
+            5,
+            -11
+          ],
+          "grid_pos": [
+            64,
+            37
+          ]
+        }
+      ],
+      "road_segment_ids": [
+        "road_main_010",
+        "road_main_011",
+        "road_main_012",
+        "road_main_001",
+        "road_spur_020"
+      ],
+      "edge_distances": [
+        8,
+        14,
+        8,
+        8,
+        3
+      ],
+      "path_grid": [
+        [
+          26,
+          40
+        ],
+        [
+          27,
+          40
+        ],
+        [
+          28,
+          40
+        ],
+        [
+          29,
+          40
+        ],
+        [
+          30,
+          40
+        ],
+        [
+          31,
+          40
+        ],
+        [
+          32,
+          40
+        ],
+        [
+          33,
+          40
+        ],
+        [
+          34,
+          40
+        ],
+        [
+          35,
+          40
+        ],
+        [
+          36,
+          40
+        ],
+        [
+          37,
+          40
+        ],
+        [
+          38,
+          40
+        ],
+        [
+          39,
+          40
+        ],
+        [
+          40,
+          40
+        ],
+        [
+          41,
+          40
+        ],
+        [
+          42,
+          40
+        ],
+        [
+          43,
+          40
+        ],
+        [
+          44,
+          40
+        ],
+        [
+          45,
+          40
+        ],
+        [
+          46,
+          40
+        ],
+        [
+          47,
+          40
+        ],
+        [
+          48,
+          40
+        ],
+        [
+          49,
+          40
+        ],
+        [
+          50,
+          40
+        ],
+        [
+          51,
+          40
+        ],
+        [
+          52,
+          40
+        ],
+        [
+          53,
+          40
+        ],
+        [
+          54,
+          40
+        ],
+        [
+          55,
+          40
+        ],
+        [
+          56,
+          40
+        ],
+        [
+          57,
+          40
+        ],
+        [
+          58,
+          40
+        ],
+        [
+          59,
+          40
+        ],
+        [
+          60,
+          40
+        ],
+        [
+          61,
+          40
+        ],
+        [
+          62,
+          40
+        ],
+        [
+          63,
+          40
+        ],
+        [
+          64,
+          40
+        ],
+        [
+          64,
+          39
+        ],
+        [
+          64,
+          38
+        ],
+        [
+          64,
+          37
+        ]
+      ],
+      "path_world": [
+        [
+          -38,
+          5,
+          -8
+        ],
+        [
+          -37,
+          5,
+          -8
+        ],
+        [
+          -36,
+          5,
+          -8
+        ],
+        [
+          -35,
+          5,
+          -8
+        ],
+        [
+          -34,
+          5,
+          -8
+        ],
+        [
+          -33,
+          5,
+          -8
+        ],
+        [
+          -32,
+          5,
+          -8
+        ],
+        [
+          -31,
+          5,
+          -8
+        ],
+        [
+          -30,
+          5,
+          -8
+        ],
+        [
+          -29,
+          5,
+          -8
+        ],
+        [
+          -28,
+          5,
+          -8
+        ],
+        [
+          -27,
+          5,
+          -8
+        ],
+        [
+          -26,
+          5,
+          -8
+        ],
+        [
+          -25,
+          5,
+          -8
+        ],
+        [
+          -24,
+          5,
+          -8
+        ],
+        [
+          -23,
+          5,
+          -8
+        ],
+        [
+          -22,
+          5,
+          -8
+        ],
+        [
+          -21,
+          5,
+          -8
+        ],
+        [
+          -20,
+          5,
+          -8
+        ],
+        [
+          -19,
+          5,
+          -8
+        ],
+        [
+          -18,
+          5,
+          -8
+        ],
+        [
+          -17,
+          5,
+          -8
+        ],
+        [
+          -16,
+          5,
+          -8
+        ],
+        [
+          -15,
+          5,
+          -8
+        ],
+        [
+          -14,
+          5,
+          -8
+        ],
+        [
+          -13,
+          5,
+          -8
+        ],
+        [
+          -12,
+          5,
+          -8
+        ],
+        [
+          -11,
+          5,
+          -8
+        ],
+        [
+          -10,
+          5,
+          -8
+        ],
+        [
+          -9,
+          5,
+          -8
+        ],
+        [
+          -8,
+          5,
+          -8
+        ],
+        [
+          -7,
+          5,
+          -8
+        ],
+        [
+          -6,
+          5,
+          -8
+        ],
+        [
+          -5,
+          5,
+          -8
+        ],
+        [
+          -4,
+          5,
+          -8
+        ],
+        [
+          -3,
+          5,
+          -8
+        ],
+        [
+          -2,
+          5,
+          -8
+        ],
+        [
+          -1,
+          5,
+          -8
+        ],
+        [
+          0,
+          5,
+          -8
+        ],
+        [
+          0,
+          5,
+          -9
+        ],
+        [
+          0,
+          5,
+          -10
+        ],
+        [
+          0,
+          5,
+          -11
+        ]
+      ],
+      "num_steps": 41
+    },
+    {
+      "route_id": "route_000004",
+      "world_id": "l40_plains_20261210_140853",
+      "seed": 3639960595,
+      "start_anchor_id": "building:bldg_005:entrance:bldg_005_ent_2",
+      "goal_anchor_id": "road:node_010",
+      "anchor_ids": [
+        "building:bldg_005:entrance:bldg_005_ent_2",
+        "road:node_001",
+        "road:node_000",
+        "road:node_011",
+        "road:node_010"
+      ],
+      "anchors": [
+        {
+          "anchor_id": "building:bldg_005:entrance:bldg_005_ent_2",
+          "anchor_type": "building_approach",
+          "source_id": "bldg_005",
+          "source_kind": "building",
+          "world_pos": [
+            0,
+            5,
+            -11
+          ],
+          "grid_pos": [
+            64,
+            37
+          ]
+        },
+        {
+          "anchor_id": "road:node_001",
+          "anchor_type": "spur_junction",
+          "source_id": "node_001",
+          "source_kind": "road_node",
+          "world_pos": [
+            0,
+            5,
+            -8
+          ],
+          "grid_pos": [
+            64,
+            40
+          ]
+        },
+        {
+          "anchor_id": "road:node_000",
+          "anchor_type": "intersection",
+          "source_id": "node_000",
+          "source_kind": "road_node",
+          "world_pos": [
+            -8,
+            5,
+            -8
+          ],
+          "grid_pos": [
+            56,
+            40
+          ]
+        },
+        {
+          "anchor_id": "road:node_011",
+          "anchor_type": "spur_junction",
+          "source_id": "node_011",
+          "source_kind": "road_node",
+          "world_pos": [
+            -16,
+            5,
+            -8
+          ],
+          "grid_pos": [
+            48,
+            40
+          ]
+        },
+        {
+          "anchor_id": "road:node_010",
+          "anchor_type": "spur_junction",
+          "source_id": "node_010",
+          "source_kind": "road_node",
+          "world_pos": [
+            -30,
+            5,
+            -8
+          ],
+          "grid_pos": [
+            34,
+            40
+          ]
+        }
+      ],
+      "road_segment_ids": [
+        "road_spur_020",
+        "road_main_001",
+        "road_main_012",
+        "road_main_011"
+      ],
+      "edge_distances": [
+        3,
+        8,
+        8,
+        14
+      ],
+      "path_grid": [
+        [
+          64,
+          37
+        ],
+        [
+          64,
+          38
+        ],
+        [
+          64,
+          39
+        ],
+        [
+          64,
+          40
+        ],
+        [
+          63,
+          40
+        ],
+        [
+          62,
+          40
+        ],
+        [
+          61,
+          40
+        ],
+        [
+          60,
+          40
+        ],
+        [
+          59,
+          40
+        ],
+        [
+          58,
+          40
+        ],
+        [
+          57,
+          40
+        ],
+        [
+          56,
+          40
+        ],
+        [
+          55,
+          40
+        ],
+        [
+          54,
+          40
+        ],
+        [
+          53,
+          40
+        ],
+        [
+          52,
+          40
+        ],
+        [
+          51,
+          40
+        ],
+        [
+          50,
+          40
+        ],
+        [
+          49,
+          40
+        ],
+        [
+          48,
+          40
+        ],
+        [
+          47,
+          40
+        ],
+        [
+          46,
+          40
+        ],
+        [
+          45,
+          40
+        ],
+        [
+          44,
+          40
+        ],
+        [
+          43,
+          40
+        ],
+        [
+          42,
+          40
+        ],
+        [
+          41,
+          40
+        ],
+        [
+          40,
+          40
+        ],
+        [
+          39,
+          40
+        ],
+        [
+          38,
+          40
+        ],
+        [
+          37,
+          40
+        ],
+        [
+          36,
+          40
+        ],
+        [
+          35,
+          40
+        ],
+        [
+          34,
+          40
+        ]
+      ],
+      "path_world": [
+        [
+          0,
+          5,
+          -11
+        ],
+        [
+          0,
+          5,
+          -10
+        ],
+        [
+          0,
+          5,
+          -9
+        ],
+        [
+          0,
+          5,
+          -8
+        ],
+        [
+          -1,
+          5,
+          -8
+        ],
+        [
+          -2,
+          5,
+          -8
+        ],
+        [
+          -3,
+          5,
+          -8
+        ],
+        [
+          -4,
+          5,
+          -8
+        ],
+        [
+          -5,
+          5,
+          -8
+        ],
+        [
+          -6,
+          5,
+          -8
+        ],
+        [
+          -7,
+          5,
+          -8
+        ],
+        [
+          -8,
+          5,
+          -8
+        ],
+        [
+          -9,
+          5,
+          -8
+        ],
+        [
+          -10,
+          5,
+          -8
+        ],
+        [
+          -11,
+          5,
+          -8
+        ],
+        [
+          -12,
+          5,
+          -8
+        ],
+        [
+          -13,
+          5,
+          -8
+        ],
+        [
+          -14,
+          5,
+          -8
+        ],
+        [
+          -15,
+          5,
+          -8
+        ],
+        [
+          -16,
+          5,
+          -8
+        ],
+        [
+          -17,
+          5,
+          -8
+        ],
+        [
+          -18,
+          5,
+          -8
+        ],
+        [
+          -19,
+          5,
+          -8
+        ],
+        [
+          -20,
+          5,
+          -8
+        ],
+        [
+          -21,
+          5,
+          -8
+        ],
+        [
+          -22,
+          5,
+          -8
+        ],
+        [
+          -23,
+          5,
+          -8
+        ],
+        [
+          -24,
+          5,
+          -8
+        ],
+        [
+          -25,
+          5,
+          -8
+        ],
+        [
+          -26,
+          5,
+          -8
+        ],
+        [
+          -27,
+          5,
+          -8
+        ],
+        [
+          -28,
+          5,
+          -8
+        ],
+        [
+          -29,
+          5,
+          -8
+        ],
+        [
+          -30,
+          5,
+          -8
+        ]
+      ],
+      "num_steps": 33
+    },
+    {
+      "route_id": "route_000005",
+      "world_id": "l40_plains_20261210_140853",
+      "seed": 3701002945,
+      "start_anchor_id": "road:node_023",
+      "goal_anchor_id": "road:node_006",
+      "anchor_ids": [
+        "road:node_023",
+        "road:node_002",
+        "road:node_001",
+        "road:node_000",
+        "road:node_007",
+        "road:node_004",
+        "road:node_005",
+        "road:node_006"
+      ],
+      "anchors": [
+        {
+          "anchor_id": "road:node_023",
+          "anchor_type": "building_approach",
+          "source_id": "node_023",
+          "source_kind": "road_node",
+          "world_pos": [
+            5,
+            5,
+            -10
+          ],
+          "grid_pos": [
+            69,
+            38
+          ]
+        },
+        {
+          "anchor_id": "road:node_002",
+          "anchor_type": "spur_junction",
+          "source_id": "node_002",
+          "source_kind": "road_node",
+          "world_pos": [
+            5,
+            5,
+            -8
+          ],
+          "grid_pos": [
+            69,
+            40
+          ]
+        },
+        {
+          "anchor_id": "road:node_001",
+          "anchor_type": "spur_junction",
+          "source_id": "node_001",
+          "source_kind": "road_node",
+          "world_pos": [
+            0,
+            5,
+            -8
+          ],
+          "grid_pos": [
+            64,
+            40
+          ]
+        },
+        {
+          "anchor_id": "road:node_000",
+          "anchor_type": "intersection",
+          "source_id": "node_000",
+          "source_kind": "road_node",
+          "world_pos": [
+            -8,
+            5,
+            -8
+          ],
+          "grid_pos": [
+            56,
+            40
+          ]
+        },
+        {
+          "anchor_id": "road:node_007",
+          "anchor_type": "spur_junction",
+          "source_id": "node_007",
+          "source_kind": "road_node",
+          "world_pos": [
+            -8,
+            5,
+            1
+          ],
+          "grid_pos": [
+            56,
+            49
+          ]
+        },
+        {
+          "anchor_id": "road:node_004",
+          "anchor_type": "intersection",
+          "source_id": "node_004",
+          "source_kind": "road_node",
+          "world_pos": [
+            -8,
+            5,
+            8
+          ],
+          "grid_pos": [
+            56,
+            56
+          ]
+        },
+        {
+          "anchor_id": "road:node_005",
+          "anchor_type": "spur_junction",
+          "source_id": "node_005",
+          "source_kind": "road_node",
+          "world_pos": [
+            0,
+            5,
+            8
+          ],
+          "grid_pos": [
+            64,
+            56
+          ]
+        },
+        {
+          "anchor_id": "road:node_006",
+          "anchor_type": "intersection",
+          "source_id": "node_006",
+          "source_kind": "road_node",
+          "world_pos": [
+            8,
+            5,
+            8
+          ],
+          "grid_pos": [
+            72,
+            56
+          ]
+        }
+      ],
+      "road_segment_ids": [
+        "road_spur_024",
+        "road_main_002",
+        "road_main_001",
+        "road_main_006",
+        "road_main_007",
+        "road_main_004",
+        "road_main_005"
+      ],
+      "edge_distances": [
+        2,
+        5,
+        8,
+        9,
+        7,
+        8,
+        8
+      ],
+      "path_grid": [
+        [
+          69,
+          38
+        ],
+        [
+          69,
+          39
+        ],
+        [
+          69,
+          40
+        ],
+        [
+          68,
+          40
+        ],
+        [
+          67,
+          40
+        ],
+        [
+          66,
+          40
+        ],
+        [
+          65,
+          40
+        ],
+        [
+          64,
+          40
+        ],
+        [
+          63,
+          40
+        ],
+        [
+          62,
+          40
+        ],
+        [
+          61,
+          40
+        ],
+        [
+          60,
+          40
+        ],
+        [
+          59,
+          40
+        ],
+        [
+          58,
+          40
+        ],
+        [
+          57,
+          40
+        ],
+        [
+          56,
+          40
+        ],
+        [
+          56,
+          41
+        ],
+        [
+          56,
+          42
+        ],
+        [
+          56,
+          43
+        ],
+        [
+          56,
+          44
+        ],
+        [
+          56,
+          45
+        ],
+        [
+          56,
+          46
+        ],
+        [
+          56,
+          47
+        ],
+        [
+          56,
+          48
+        ],
+        [
+          56,
+          49
+        ],
+        [
+          56,
+          50
+        ],
+        [
+          56,
+          51
+        ],
+        [
+          56,
+          52
+        ],
+        [
+          56,
+          53
+        ],
+        [
+          56,
+          54
+        ],
+        [
+          56,
+          55
+        ],
+        [
+          56,
+          56
+        ],
+        [
+          57,
+          56
+        ],
+        [
+          58,
+          56
+        ],
+        [
+          59,
+          56
+        ],
+        [
+          60,
+          56
+        ],
+        [
+          61,
+          56
+        ],
+        [
+          62,
+          56
+        ],
+        [
+          63,
+          56
+        ],
+        [
+          64,
+          56
+        ],
+        [
+          65,
+          56
+        ],
+        [
+          66,
+          56
+        ],
+        [
+          67,
+          56
+        ],
+        [
+          68,
+          56
+        ],
+        [
+          69,
+          56
+        ],
+        [
+          70,
+          56
+        ],
+        [
+          71,
+          56
+        ],
+        [
+          72,
+          56
+        ]
+      ],
+      "path_world": [
+        [
+          5,
+          5,
+          -10
+        ],
+        [
+          5,
+          5,
+          -9
+        ],
+        [
+          5,
+          5,
+          -8
+        ],
+        [
+          4,
+          5,
+          -8
+        ],
+        [
+          3,
+          5,
+          -8
+        ],
+        [
+          2,
+          5,
+          -8
+        ],
+        [
+          1,
+          5,
+          -8
+        ],
+        [
+          0,
+          5,
+          -8
+        ],
+        [
+          -1,
+          5,
+          -8
+        ],
+        [
+          -2,
+          5,
+          -8
+        ],
+        [
+          -3,
+          5,
+          -8
+        ],
+        [
+          -4,
+          5,
+          -8
+        ],
+        [
+          -5,
+          5,
+          -8
+        ],
+        [
+          -6,
+          5,
+          -8
+        ],
+        [
+          -7,
+          5,
+          -8
+        ],
+        [
+          -8,
+          5,
+          -8
+        ],
+        [
+          -8,
+          5,
+          -7
+        ],
+        [
+          -8,
+          5,
+          -6
+        ],
+        [
+          -8,
+          5,
+          -5
+        ],
+        [
+          -8,
+          5,
+          -4
+        ],
+        [
+          -8,
+          5,
+          -3
+        ],
+        [
+          -8,
+          5,
+          -2
+        ],
+        [
+          -8,
+          5,
+          -1
+        ],
+        [
+          -8,
+          5,
+          0
+        ],
+        [
+          -8,
+          5,
+          1
+        ],
+        [
+          -8,
+          5,
+          2
+        ],
+        [
+          -8,
+          5,
+          3
+        ],
+        [
+          -8,
+          5,
+          4
+        ],
+        [
+          -8,
+          5,
+          5
+        ],
+        [
+          -8,
+          5,
+          6
+        ],
+        [
+          -8,
+          5,
+          7
+        ],
+        [
+          -8,
+          5,
+          8
+        ],
+        [
+          -7,
+          5,
+          8
+        ],
+        [
+          -6,
+          5,
+          8
+        ],
+        [
+          -5,
+          5,
+          8
+        ],
+        [
+          -4,
+          5,
+          8
+        ],
+        [
+          -3,
+          5,
+          8
+        ],
+        [
+          -2,
+          5,
+          8
+        ],
+        [
+          -1,
+          5,
+          8
+        ],
+        [
+          0,
+          5,
+          8
+        ],
+        [
+          1,
+          5,
+          8
+        ],
+        [
+          2,
+          5,
+          8
+        ],
+        [
+          3,
+          5,
+          8
+        ],
+        [
+          4,
+          5,
+          8
+        ],
+        [
+          5,
+          5,
+          8
+        ],
+        [
+          6,
+          5,
+          8
+        ],
+        [
+          7,
+          5,
+          8
+        ],
+        [
+          8,
+          5,
+          8
+        ]
+      ],
+      "num_steps": 47
+    },
+    {
+      "route_id": "route_000006",
+      "world_id": "l40_plains_20261210_140853",
+      "seed": 3026113008,
+      "start_anchor_id": "road:node_024",
+      "goal_anchor_id": "road:node_000",
+      "anchor_ids": [
+        "road:node_024",
+        "road:node_012",
+        "road:node_006",
+        "road:node_008",
+        "road:node_003",
+        "road:node_002",
+        "road:node_001",
+        "road:node_000"
+      ],
+      "anchors": [
+        {
+          "anchor_id": "road:node_024",
+          "anchor_type": "building_approach",
+          "source_id": "node_024",
+          "source_kind": "road_node",
+          "world_pos": [
+            9,
+            5,
+            10
+          ],
+          "grid_pos": [
+            73,
+            58
+          ]
+        },
+        {
+          "anchor_id": "road:node_012",
+          "anchor_type": "spur_junction",
+          "source_id": "node_012",
+          "source_kind": "road_node",
+          "world_pos": [
+            9,
+            5,
+            8
+          ],
+          "grid_pos": [
+            73,
+            56
+          ]
+        },
+        {
+          "anchor_id": "road:node_006",
+          "anchor_type": "intersection",
+          "source_id": "node_006",
+          "source_kind": "road_node",
+          "world_pos": [
+            8,
+            5,
+            8
+          ],
+          "grid_pos": [
+            72,
+            56
+          ]
+        },
+        {
+          "anchor_id": "road:node_008",
+          "anchor_type": "spur_junction",
+          "source_id": "node_008",
+          "source_kind": "road_node",
+          "world_pos": [
+            8,
+            5,
+            0
+          ],
+          "grid_pos": [
+            72,
+            48
+          ]
+        },
+        {
+          "anchor_id": "road:node_003",
+          "anchor_type": "intersection",
+          "source_id": "node_003",
+          "source_kind": "road_node",
+          "world_pos": [
+            8,
+            5,
+            -8
+          ],
+          "grid_pos": [
+            72,
+            40
+          ]
+        },
+        {
+          "anchor_id": "road:node_002",
+          "anchor_type": "spur_junction",
+          "source_id": "node_002",
+          "source_kind": "road_node",
+          "world_pos": [
+            5,
+            5,
+            -8
+          ],
+          "grid_pos": [
+            69,
+            40
+          ]
+        },
+        {
+          "anchor_id": "road:node_001",
+          "anchor_type": "spur_junction",
+          "source_id": "node_001",
+          "source_kind": "road_node",
+          "world_pos": [
+            0,
+            5,
+            -8
+          ],
+          "grid_pos": [
+            64,
+            40
+          ]
+        },
+        {
+          "anchor_id": "road:node_000",
+          "anchor_type": "intersection",
+          "source_id": "node_000",
+          "source_kind": "road_node",
+          "world_pos": [
+            -8,
+            5,
+            -8
+          ],
+          "grid_pos": [
+            56,
+            40
+          ]
+        }
+      ],
+      "road_segment_ids": [
+        "road_spur_025",
+        "road_main_013",
+        "road_main_009",
+        "road_main_008",
+        "road_main_003",
+        "road_main_002",
+        "road_main_001"
+      ],
+      "edge_distances": [
+        2,
+        1,
+        8,
+        8,
+        3,
+        5,
+        8
+      ],
+      "path_grid": [
+        [
+          73,
+          58
+        ],
+        [
+          73,
+          57
+        ],
+        [
+          73,
+          56
+        ],
+        [
+          72,
+          56
+        ],
+        [
+          72,
+          55
+        ],
+        [
+          72,
+          54
+        ],
+        [
+          72,
+          53
+        ],
+        [
+          72,
+          52
+        ],
+        [
+          72,
+          51
+        ],
+        [
+          72,
+          50
+        ],
+        [
+          72,
+          49
+        ],
+        [
+          72,
+          48
+        ],
+        [
+          72,
+          47
+        ],
+        [
+          72,
+          46
+        ],
+        [
+          72,
+          45
+        ],
+        [
+          72,
+          44
+        ],
+        [
+          72,
+          43
+        ],
+        [
+          72,
+          42
+        ],
+        [
+          72,
+          41
+        ],
+        [
+          72,
+          40
+        ],
+        [
+          71,
+          40
+        ],
+        [
+          70,
+          40
+        ],
+        [
+          69,
+          40
+        ],
+        [
+          68,
+          40
+        ],
+        [
+          67,
+          40
+        ],
+        [
+          66,
+          40
+        ],
+        [
+          65,
+          40
+        ],
+        [
+          64,
+          40
+        ],
+        [
+          63,
+          40
+        ],
+        [
+          62,
+          40
+        ],
+        [
+          61,
+          40
+        ],
+        [
+          60,
+          40
+        ],
+        [
+          59,
+          40
+        ],
+        [
+          58,
+          40
+        ],
+        [
+          57,
+          40
+        ],
+        [
+          56,
+          40
+        ]
+      ],
+      "path_world": [
+        [
+          9,
+          5,
+          10
+        ],
+        [
+          9,
+          5,
+          9
+        ],
+        [
+          9,
+          5,
+          8
+        ],
+        [
+          8,
+          5,
+          8
+        ],
+        [
+          8,
+          5,
+          7
+        ],
+        [
+          8,
+          5,
+          6
+        ],
+        [
+          8,
+          5,
+          5
+        ],
+        [
+          8,
+          5,
+          4
+        ],
+        [
+          8,
+          5,
+          3
+        ],
+        [
+          8,
+          5,
+          2
+        ],
+        [
+          8,
+          5,
+          1
+        ],
+        [
+          8,
+          5,
+          0
+        ],
+        [
+          8,
+          5,
+          -1
+        ],
+        [
+          8,
+          5,
+          -2
+        ],
+        [
+          8,
+          5,
+          -3
+        ],
+        [
+          8,
+          5,
+          -4
+        ],
+        [
+          8,
+          5,
+          -5
+        ],
+        [
+          8,
+          5,
+          -6
+        ],
+        [
+          8,
+          5,
+          -7
+        ],
+        [
+          8,
+          5,
+          -8
+        ],
+        [
+          7,
+          5,
+          -8
+        ],
+        [
+          6,
+          5,
+          -8
+        ],
+        [
+          5,
+          5,
+          -8
+        ],
+        [
+          4,
+          5,
+          -8
+        ],
+        [
+          3,
+          5,
+          -8
+        ],
+        [
+          2,
+          5,
+          -8
+        ],
+        [
+          1,
+          5,
+          -8
+        ],
+        [
+          0,
+          5,
+          -8
+        ],
+        [
+          -1,
+          5,
+          -8
+        ],
+        [
+          -2,
+          5,
+          -8
+        ],
+        [
+          -3,
+          5,
+          -8
+        ],
+        [
+          -4,
+          5,
+          -8
+        ],
+        [
+          -5,
+          5,
+          -8
+        ],
+        [
+          -6,
+          5,
+          -8
+        ],
+        [
+          -7,
+          5,
+          -8
+        ],
+        [
+          -8,
+          5,
+          -8
+        ]
+      ],
+      "num_steps": 35
+    },
+    {
+      "route_id": "route_000007",
+      "world_id": "l40_plains_20261210_140853",
+      "seed": 3721519026,
+      "start_anchor_id": "building:bldg_004:entrance:bldg_004_ent_0",
+      "goal_anchor_id": "road:node_002",
+      "anchor_ids": [
+        "building:bldg_004:entrance:bldg_004_ent_0",
+        "road:node_007",
+        "road:node_000",
+        "road:node_001",
+        "road:node_002"
+      ],
+      "anchors": [
+        {
+          "anchor_id": "building:bldg_004:entrance:bldg_004_ent_0",
+          "anchor_type": "building_approach",
+          "source_id": "bldg_004",
+          "source_kind": "building",
+          "world_pos": [
+            -11,
+            5,
+            1
+          ],
+          "grid_pos": [
+            53,
+            49
+          ]
+        },
+        {
+          "anchor_id": "road:node_007",
+          "anchor_type": "spur_junction",
+          "source_id": "node_007",
+          "source_kind": "road_node",
+          "world_pos": [
+            -8,
+            5,
+            1
+          ],
+          "grid_pos": [
+            56,
+            49
+          ]
+        },
+        {
+          "anchor_id": "road:node_000",
+          "anchor_type": "intersection",
+          "source_id": "node_000",
+          "source_kind": "road_node",
+          "world_pos": [
+            -8,
+            5,
+            -8
+          ],
+          "grid_pos": [
+            56,
+            40
+          ]
+        },
+        {
+          "anchor_id": "road:node_001",
+          "anchor_type": "spur_junction",
+          "source_id": "node_001",
+          "source_kind": "road_node",
+          "world_pos": [
+            0,
+            5,
+            -8
+          ],
+          "grid_pos": [
+            64,
+            40
+          ]
+        },
+        {
+          "anchor_id": "road:node_002",
+          "anchor_type": "spur_junction",
+          "source_id": "node_002",
+          "source_kind": "road_node",
+          "world_pos": [
+            5,
+            5,
+            -8
+          ],
+          "grid_pos": [
+            69,
+            40
+          ]
+        }
+      ],
+      "road_segment_ids": [
+        "road_spur_019",
+        "road_main_006",
+        "road_main_001",
+        "road_main_002"
+      ],
+      "edge_distances": [
+        3,
+        9,
+        8,
+        5
+      ],
+      "path_grid": [
+        [
+          53,
+          49
+        ],
+        [
+          54,
+          49
+        ],
+        [
+          55,
+          49
+        ],
+        [
+          56,
+          49
+        ],
+        [
+          56,
+          48
+        ],
+        [
+          56,
+          47
+        ],
+        [
+          56,
+          46
+        ],
+        [
+          56,
+          45
+        ],
+        [
+          56,
+          44
+        ],
+        [
+          56,
+          43
+        ],
+        [
+          56,
+          42
+        ],
+        [
+          56,
+          41
+        ],
+        [
+          56,
+          40
+        ],
+        [
+          57,
+          40
+        ],
+        [
+          58,
+          40
+        ],
+        [
+          59,
+          40
+        ],
+        [
+          60,
+          40
+        ],
+        [
+          61,
+          40
+        ],
+        [
+          62,
+          40
+        ],
+        [
+          63,
+          40
+        ],
+        [
+          64,
+          40
+        ],
+        [
+          65,
+          40
+        ],
+        [
+          66,
+          40
+        ],
+        [
+          67,
+          40
+        ],
+        [
+          68,
+          40
+        ],
+        [
+          69,
+          40
+        ]
+      ],
+      "path_world": [
+        [
+          -11,
+          5,
+          1
+        ],
+        [
+          -10,
+          5,
+          1
+        ],
+        [
+          -9,
+          5,
+          1
+        ],
+        [
+          -8,
+          5,
+          1
+        ],
+        [
+          -8,
+          5,
+          0
+        ],
+        [
+          -8,
+          5,
+          -1
+        ],
+        [
+          -8,
+          5,
+          -2
+        ],
+        [
+          -8,
+          5,
+          -3
+        ],
+        [
+          -8,
+          5,
+          -4
+        ],
+        [
+          -8,
+          5,
+          -5
+        ],
+        [
+          -8,
+          5,
+          -6
+        ],
+        [
+          -8,
+          5,
+          -7
+        ],
+        [
+          -8,
+          5,
+          -8
+        ],
+        [
+          -7,
+          5,
+          -8
+        ],
+        [
+          -6,
+          5,
+          -8
+        ],
+        [
+          -5,
+          5,
+          -8
+        ],
+        [
+          -4,
+          5,
+          -8
+        ],
+        [
+          -3,
+          5,
+          -8
+        ],
+        [
+          -2,
+          5,
+          -8
+        ],
+        [
+          -1,
+          5,
+          -8
+        ],
+        [
+          0,
+          5,
+          -8
+        ],
+        [
+          1,
+          5,
+          -8
+        ],
+        [
+          2,
+          5,
+          -8
+        ],
+        [
+          3,
+          5,
+          -8
+        ],
+        [
+          4,
+          5,
+          -8
+        ],
+        [
+          5,
+          5,
+          -8
+        ]
+      ],
+      "num_steps": 25
+    },
+    {
+      "route_id": "route_000008",
+      "world_id": "l40_plains_20261210_140853",
+      "seed": 1525876051,
+      "start_anchor_id": "building:bldg_009:entrance:bldg_009_ent_0",
+      "goal_anchor_id": "road:node_011",
+      "anchor_ids": [
+        "building:bldg_009:entrance:bldg_009_ent_0",
+        "road:node_002",
+        "road:node_001",
+        "road:node_000",
+        "road:node_011"
+      ],
+      "anchors": [
+        {
+          "anchor_id": "building:bldg_009:entrance:bldg_009_ent_0",
+          "anchor_type": "building_approach",
+          "source_id": "bldg_009",
+          "source_kind": "building",
+          "world_pos": [
+            5,
+            5,
+            -10
+          ],
+          "grid_pos": [
+            69,
+            38
+          ]
+        },
+        {
+          "anchor_id": "road:node_002",
+          "anchor_type": "spur_junction",
+          "source_id": "node_002",
+          "source_kind": "road_node",
+          "world_pos": [
+            5,
+            5,
+            -8
+          ],
+          "grid_pos": [
+            69,
+            40
+          ]
+        },
+        {
+          "anchor_id": "road:node_001",
+          "anchor_type": "spur_junction",
+          "source_id": "node_001",
+          "source_kind": "road_node",
+          "world_pos": [
+            0,
+            5,
+            -8
+          ],
+          "grid_pos": [
+            64,
+            40
+          ]
+        },
+        {
+          "anchor_id": "road:node_000",
+          "anchor_type": "intersection",
+          "source_id": "node_000",
+          "source_kind": "road_node",
+          "world_pos": [
+            -8,
+            5,
+            -8
+          ],
+          "grid_pos": [
+            56,
+            40
+          ]
+        },
+        {
+          "anchor_id": "road:node_011",
+          "anchor_type": "spur_junction",
+          "source_id": "node_011",
+          "source_kind": "road_node",
+          "world_pos": [
+            -16,
+            5,
+            -8
+          ],
+          "grid_pos": [
+            48,
+            40
+          ]
+        }
+      ],
+      "road_segment_ids": [
+        "road_spur_024",
+        "road_main_002",
+        "road_main_001",
+        "road_main_012"
+      ],
+      "edge_distances": [
+        2,
+        5,
+        8,
+        8
+      ],
+      "path_grid": [
+        [
+          69,
+          38
+        ],
+        [
+          69,
+          39
+        ],
+        [
+          69,
+          40
+        ],
+        [
+          68,
+          40
+        ],
+        [
+          67,
+          40
+        ],
+        [
+          66,
+          40
+        ],
+        [
+          65,
+          40
+        ],
+        [
+          64,
+          40
+        ],
+        [
+          63,
+          40
+        ],
+        [
+          62,
+          40
+        ],
+        [
+          61,
+          40
+        ],
+        [
+          60,
+          40
+        ],
+        [
+          59,
+          40
+        ],
+        [
+          58,
+          40
+        ],
+        [
+          57,
+          40
+        ],
+        [
+          56,
+          40
+        ],
+        [
+          55,
+          40
+        ],
+        [
+          54,
+          40
+        ],
+        [
+          53,
+          40
+        ],
+        [
+          52,
+          40
+        ],
+        [
+          51,
+          40
+        ],
+        [
+          50,
+          40
+        ],
+        [
+          49,
+          40
+        ],
+        [
+          48,
+          40
+        ]
+      ],
+      "path_world": [
+        [
+          5,
+          5,
+          -10
+        ],
+        [
+          5,
+          5,
+          -9
+        ],
+        [
+          5,
+          5,
+          -8
+        ],
+        [
+          4,
+          5,
+          -8
+        ],
+        [
+          3,
+          5,
+          -8
+        ],
+        [
+          2,
+          5,
+          -8
+        ],
+        [
+          1,
+          5,
+          -8
+        ],
+        [
+          0,
+          5,
+          -8
+        ],
+        [
+          -1,
+          5,
+          -8
+        ],
+        [
+          -2,
+          5,
+          -8
+        ],
+        [
+          -3,
+          5,
+          -8
+        ],
+        [
+          -4,
+          5,
+          -8
+        ],
+        [
+          -5,
+          5,
+          -8
+        ],
+        [
+          -6,
+          5,
+          -8
+        ],
+        [
+          -7,
+          5,
+          -8
+        ],
+        [
+          -8,
+          5,
+          -8
+        ],
+        [
+          -9,
+          5,
+          -8
+        ],
+        [
+          -10,
+          5,
+          -8
+        ],
+        [
+          -11,
+          5,
+          -8
+        ],
+        [
+          -12,
+          5,
+          -8
+        ],
+        [
+          -13,
+          5,
+          -8
+        ],
+        [
+          -14,
+          5,
+          -8
+        ],
+        [
+          -15,
+          5,
+          -8
+        ],
+        [
+          -16,
+          5,
+          -8
+        ]
+      ],
+      "num_steps": 23
+    },
+    {
+      "route_id": "route_000009",
+      "world_id": "l40_plains_20261210_140853",
+      "seed": 1629748727,
+      "start_anchor_id": "building:bldg_009:entrance:bldg_009_ent_0",
+      "goal_anchor_id": "road:node_017",
+      "anchor_ids": [
+        "building:bldg_009:entrance:bldg_009_ent_0",
+        "road:node_002",
+        "road:node_003",
+        "road:node_008",
+        "road:node_006",
+        "road:node_005",
+        "road:node_017"
+      ],
+      "anchors": [
+        {
+          "anchor_id": "building:bldg_009:entrance:bldg_009_ent_0",
+          "anchor_type": "building_approach",
+          "source_id": "bldg_009",
+          "source_kind": "building",
+          "world_pos": [
+            5,
+            5,
+            -10
+          ],
+          "grid_pos": [
+            69,
+            38
+          ]
+        },
+        {
+          "anchor_id": "road:node_002",
+          "anchor_type": "spur_junction",
+          "source_id": "node_002",
+          "source_kind": "road_node",
+          "world_pos": [
+            5,
+            5,
+            -8
+          ],
+          "grid_pos": [
+            69,
+            40
+          ]
+        },
+        {
+          "anchor_id": "road:node_003",
+          "anchor_type": "intersection",
+          "source_id": "node_003",
+          "source_kind": "road_node",
+          "world_pos": [
+            8,
+            5,
+            -8
+          ],
+          "grid_pos": [
+            72,
+            40
+          ]
+        },
+        {
+          "anchor_id": "road:node_008",
+          "anchor_type": "spur_junction",
+          "source_id": "node_008",
+          "source_kind": "road_node",
+          "world_pos": [
+            8,
+            5,
+            0
+          ],
+          "grid_pos": [
+            72,
+            48
+          ]
+        },
+        {
+          "anchor_id": "road:node_006",
+          "anchor_type": "intersection",
+          "source_id": "node_006",
+          "source_kind": "road_node",
+          "world_pos": [
+            8,
+            5,
+            8
+          ],
+          "grid_pos": [
+            72,
+            56
+          ]
+        },
+        {
+          "anchor_id": "road:node_005",
+          "anchor_type": "spur_junction",
+          "source_id": "node_005",
+          "source_kind": "road_node",
+          "world_pos": [
+            0,
+            5,
+            8
+          ],
+          "grid_pos": [
+            64,
+            56
+          ]
+        },
+        {
+          "anchor_id": "road:node_017",
+          "anchor_type": "building_approach",
+          "source_id": "node_017",
+          "source_kind": "road_node",
+          "world_pos": [
+            0,
+            5,
+            13
+          ],
+          "grid_pos": [
+            64,
+            61
+          ]
+        }
+      ],
+      "road_segment_ids": [
+        "road_spur_024",
+        "road_main_003",
+        "road_main_008",
+        "road_main_009",
+        "road_main_005",
+        "road_spur_018"
+      ],
+      "edge_distances": [
+        2,
+        3,
+        8,
+        8,
+        8,
+        5
+      ],
+      "path_grid": [
+        [
+          69,
+          38
+        ],
+        [
+          69,
+          39
+        ],
+        [
+          69,
+          40
+        ],
+        [
+          70,
+          40
+        ],
+        [
+          71,
+          40
+        ],
+        [
+          72,
+          40
+        ],
+        [
+          72,
+          41
+        ],
+        [
+          72,
+          42
+        ],
+        [
+          72,
+          43
+        ],
+        [
+          72,
+          44
+        ],
+        [
+          72,
+          45
+        ],
+        [
+          72,
+          46
+        ],
+        [
+          72,
+          47
+        ],
+        [
+          72,
+          48
+        ],
+        [
+          72,
+          49
+        ],
+        [
+          72,
+          50
+        ],
+        [
+          72,
+          51
+        ],
+        [
+          72,
+          52
+        ],
+        [
+          72,
+          53
+        ],
+        [
+          72,
+          54
+        ],
+        [
+          72,
+          55
+        ],
+        [
+          72,
+          56
+        ],
+        [
+          71,
+          56
+        ],
+        [
+          70,
+          56
+        ],
+        [
+          69,
+          56
+        ],
+        [
+          68,
+          56
+        ],
+        [
+          67,
+          56
+        ],
+        [
+          66,
+          56
+        ],
+        [
+          65,
+          56
+        ],
+        [
+          64,
+          56
+        ],
+        [
+          64,
+          57
+        ],
+        [
+          64,
+          58
+        ],
+        [
+          64,
+          59
+        ],
+        [
+          64,
+          60
+        ],
+        [
+          64,
+          61
+        ]
+      ],
+      "path_world": [
+        [
+          5,
+          5,
+          -10
+        ],
+        [
+          5,
+          5,
+          -9
+        ],
+        [
+          5,
+          5,
+          -8
+        ],
+        [
+          6,
+          5,
+          -8
+        ],
+        [
+          7,
+          5,
+          -8
+        ],
+        [
+          8,
+          5,
+          -8
+        ],
+        [
+          8,
+          5,
+          -7
+        ],
+        [
+          8,
+          5,
+          -6
+        ],
+        [
+          8,
+          5,
+          -5
+        ],
+        [
+          8,
+          5,
+          -4
+        ],
+        [
+          8,
+          5,
+          -3
+        ],
+        [
+          8,
+          5,
+          -2
+        ],
+        [
+          8,
+          5,
+          -1
+        ],
+        [
+          8,
+          5,
+          0
+        ],
+        [
+          8,
+          5,
+          1
+        ],
+        [
+          8,
+          5,
+          2
+        ],
+        [
+          8,
+          5,
+          3
+        ],
+        [
+          8,
+          5,
+          4
+        ],
+        [
+          8,
+          5,
+          5
+        ],
+        [
+          8,
+          5,
+          6
+        ],
+        [
+          8,
+          5,
+          7
+        ],
+        [
+          8,
+          5,
+          8
+        ],
+        [
+          7,
+          5,
+          8
+        ],
+        [
+          6,
+          5,
+          8
+        ],
+        [
+          5,
+          5,
+          8
+        ],
+        [
+          4,
+          5,
+          8
+        ],
+        [
+          3,
+          5,
+          8
+        ],
+        [
+          2,
+          5,
+          8
+        ],
+        [
+          1,
+          5,
+          8
+        ],
+        [
+          0,
+          5,
+          8
+        ],
+        [
+          0,
+          5,
+          9
+        ],
+        [
+          0,
+          5,
+          10
+        ],
+        [
+          0,
+          5,
+          11
+        ],
+        [
+          0,
+          5,
+          12
+        ],
+        [
+          0,
+          5,
+          13
+        ]
+      ],
+      "num_steps": 34
+    },
+    {
+      "route_id": "route_000010",
+      "world_id": "l40_plains_20261210_140853",
+      "seed": 1149938334,
+      "start_anchor_id": "road:node_008",
+      "goal_anchor_id": "road:node_013",
+      "anchor_ids": [
+        "road:node_008",
+        "road:node_006",
+        "road:node_012",
+        "road:node_013"
+      ],
+      "anchors": [
+        {
+          "anchor_id": "road:node_008",
+          "anchor_type": "spur_junction",
+          "source_id": "node_008",
+          "source_kind": "road_node",
+          "world_pos": [
+            8,
+            5,
+            0
+          ],
+          "grid_pos": [
+            72,
+            48
+          ]
+        },
+        {
+          "anchor_id": "road:node_006",
+          "anchor_type": "intersection",
+          "source_id": "node_006",
+          "source_kind": "road_node",
+          "world_pos": [
+            8,
+            5,
+            8
+          ],
+          "grid_pos": [
+            72,
+            56
+          ]
+        },
+        {
+          "anchor_id": "road:node_012",
+          "anchor_type": "spur_junction",
+          "source_id": "node_012",
+          "source_kind": "road_node",
+          "world_pos": [
+            9,
+            5,
+            8
+          ],
+          "grid_pos": [
+            73,
+            56
+          ]
+        },
+        {
+          "anchor_id": "road:node_013",
+          "anchor_type": "spur_junction",
+          "source_id": "node_013",
+          "source_kind": "road_node",
+          "world_pos": [
+            31,
+            5,
+            8
+          ],
+          "grid_pos": [
+            95,
+            56
+          ]
+        }
+      ],
+      "road_segment_ids": [
+        "road_main_009",
+        "road_main_013",
+        "road_main_014"
+      ],
+      "edge_distances": [
+        8,
+        1,
+        22
+      ],
+      "path_grid": [
+        [
+          72,
+          48
+        ],
+        [
+          72,
+          49
+        ],
+        [
+          72,
+          50
+        ],
+        [
+          72,
+          51
+        ],
+        [
+          72,
+          52
+        ],
+        [
+          72,
+          53
+        ],
+        [
+          72,
+          54
+        ],
+        [
+          72,
+          55
+        ],
+        [
+          72,
+          56
+        ],
+        [
+          73,
+          56
+        ],
+        [
+          74,
+          56
+        ],
+        [
+          75,
+          56
+        ],
+        [
+          76,
+          56
+        ],
+        [
+          77,
+          56
+        ],
+        [
+          78,
+          56
+        ],
+        [
+          79,
+          56
+        ],
+        [
+          80,
+          56
+        ],
+        [
+          81,
+          56
+        ],
+        [
+          82,
+          56
+        ],
+        [
+          83,
+          56
+        ],
+        [
+          84,
+          56
+        ],
+        [
+          85,
+          56
+        ],
+        [
+          86,
+          56
+        ],
+        [
+          87,
+          56
+        ],
+        [
+          88,
+          56
+        ],
+        [
+          89,
+          56
+        ],
+        [
+          90,
+          56
+        ],
+        [
+          91,
+          56
+        ],
+        [
+          92,
+          56
+        ],
+        [
+          93,
+          56
+        ],
+        [
+          94,
+          56
+        ],
+        [
+          95,
+          56
+        ]
+      ],
+      "path_world": [
+        [
+          8,
+          5,
+          0
+        ],
+        [
+          8,
+          5,
+          1
+        ],
+        [
+          8,
+          5,
+          2
+        ],
+        [
+          8,
+          5,
+          3
+        ],
+        [
+          8,
+          5,
+          4
+        ],
+        [
+          8,
+          5,
+          5
+        ],
+        [
+          8,
+          5,
+          6
+        ],
+        [
+          8,
+          5,
+          7
+        ],
+        [
+          8,
+          5,
+          8
+        ],
+        [
+          9,
+          5,
+          8
+        ],
+        [
+          10,
+          5,
+          8
+        ],
+        [
+          11,
+          5,
+          8
+        ],
+        [
+          12,
+          5,
+          8
+        ],
+        [
+          13,
+          5,
+          8
+        ],
+        [
+          14,
+          5,
+          8
+        ],
+        [
+          15,
+          5,
+          8
+        ],
+        [
+          16,
+          5,
+          8
+        ],
+        [
+          17,
+          5,
+          8
+        ],
+        [
+          18,
+          5,
+          8
+        ],
+        [
+          19,
+          5,
+          8
+        ],
+        [
+          20,
+          5,
+          8
+        ],
+        [
+          21,
+          5,
+          8
+        ],
+        [
+          22,
+          5,
+          8
+        ],
+        [
+          23,
+          5,
+          8
+        ],
+        [
+          24,
+          5,
+          8
+        ],
+        [
+          25,
+          5,
+          8
+        ],
+        [
+          26,
+          5,
+          8
+        ],
+        [
+          27,
+          5,
+          8
+        ],
+        [
+          28,
+          5,
+          8
+        ],
+        [
+          29,
+          5,
+          8
+        ],
+        [
+          30,
+          5,
+          8
+        ],
+        [
+          31,
+          5,
+          8
+        ]
+      ],
+      "num_steps": 31
+    }
+  ]
+}

@@ -3,7 +3,7 @@
 常用入口::
 
     config = InstructionConfig.from_map_dir(
-        "mcvln/world_generation/output/maps/demo",
+        "output/maps/demo",
         seed=42, num_variants=3,
     )
     result = generate_instructions(config)

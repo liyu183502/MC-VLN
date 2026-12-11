@@ -1,0 +1,2033 @@
+{
+  "schema_version": 1,
+  "minecraft_version": "1.16.5",
+  "data_version": 2586,
+  "seed": 42,
+  "library_jar_sha256": "ec966a21a7bfc82ce56c4980649dc351254d4bb4d69ab08f5f836f1aa02afe30",
+  "topology": "plaza_hub",
+  "theme": "single_style",
+  "spec": {
+    "building_count": 8,
+    "quota": {},
+    "style": "plains",
+    "surface_y": 4,
+    "road_block": "minecraft:grass_path",
+    "border_margin": 16,
+    "safe_lava": false
+  },
+  "world": {
+    "surface_y": 4,
+    "feet_y": 5,
+    "spawn_pos": [
+      0,
+      5,
+      8
+    ],
+    "bounds": {
+      "min": [
+        -64,
+        0,
+        -48
+      ],
+      "max": [
+        63,
+        31,
+        47
+      ],
+      "size": [
+        128,
+        32,
+        96
+      ]
+    },
+    "chunk_bounds": {
+      "min_chunk": [
+        -4,
+        -3
+      ],
+      "max_chunk": [
+        3,
+        2
+      ]
+    },
+    "road_block": "minecraft:grass_path",
+    "superflat_layers": [
+      {
+        "block": "minecraft:bedrock",
+        "y_range": [
+          0,
+          0
+        ]
+      },
+      {
+        "block": "minecraft:dirt",
+        "y_range": [
+          1,
+          3
+        ]
+      },
+      {
+        "block": "minecraft:grass_block[snowy=false]",
+        "y_range": [
+          4,
+          4
+        ]
+      }
+    ]
+  },
+  "files": {
+    "world_dir": "world",
+    "voxels_path": "voxels.npz"
+  },
+  "buildings": [
+    {
+      "template_id": "minecraft:village/plains/town_centers/plains_meeting_point_3",
+      "worldgen_tier": "core_building",
+      "structure_kind": "complete_building",
+      "category": "village",
+      "subcategory": "town_center",
+      "style": "plains",
+      "abandoned": false,
+      "keywords": [
+        "complete_building",
+        "core_building",
+        "normal",
+        "plains",
+        "town_center",
+        "village"
+      ],
+      "placement_ground_y": 1,
+      "placement_ground_source": "street_connector",
+      "instance_id": "bldg_001",
+      "origin": [
+        -5,
+        4,
+        -5
+      ],
+      "size": [
+        11,
+        9,
+        11
+      ],
+      "bbox": {
+        "min": [
+          -5,
+          4,
+          -5
+        ],
+        "max": [
+          5,
+          12,
+          5
+        ]
+      },
+      "footprint_xz": {
+        "min": [
+          -5,
+          -5
+        ],
+        "max": [
+          5,
+          5
+        ]
+      },
+      "rotation": 270,
+      "palette_index": 0,
+      "entrances": [
+        {
+          "entrance_id": "bldg_001_ent_0",
+          "is_primary": true,
+          "role": "street_connection",
+          "world_pos": [
+            0,
+            5,
+            5
+          ],
+          "door_world_positions": [],
+          "connector_world_positions": [
+            [
+              0,
+              5,
+              5
+            ]
+          ],
+          "door_facing": null,
+          "outdoor_facing": "south",
+          "connected_road_segment_id": "road_spur_016",
+          "approach_world_pos": [
+            0,
+            5,
+            6
+          ]
+        },
+        {
+          "entrance_id": "bldg_001_ent_1",
+          "is_primary": false,
+          "role": "street_connection",
+          "world_pos": [
+            5,
+            5,
+            0
+          ],
+          "door_world_positions": [],
+          "connector_world_positions": [
+            [
+              5,
+              5,
+              0
+            ]
+          ],
+          "door_facing": null,
+          "outdoor_facing": "east",
+          "connected_road_segment_id": null,
+          "approach_world_pos": [
+            6,
+            5,
+            0
+          ]
+        },
+        {
+          "entrance_id": "bldg_001_ent_2",
+          "is_primary": false,
+          "role": "street_connection",
+          "world_pos": [
+            0,
+            5,
+            -5
+          ],
+          "door_world_positions": [],
+          "connector_world_positions": [
+            [
+              0,
+              5,
+              -5
+            ]
+          ],
+          "door_facing": null,
+          "outdoor_facing": "north",
+          "connected_road_segment_id": null,
+          "approach_world_pos": [
+            0,
+            5,
+            -6
+          ]
+        }
+      ],
+      "primary_entrance_id": "bldg_001_ent_0"
+    },
+    {
+      "template_id": "minecraft:village/plains/houses/plains_cartographer_1",
+      "worldgen_tier": "core_building",
+      "structure_kind": "complete_building",
+      "category": "village",
+      "subcategory": "facility",
+      "style": "plains",
+      "abandoned": false,
+      "keywords": [
+        "cartographer",
+        "complete_building",
+        "core_building",
+        "facility",
+        "normal",
+        "plains",
+        "village"
+      ],
+      "placement_ground_y": 1,
+      "placement_ground_source": "street_connector",
+      "instance_id": "bldg_002",
+      "origin": [
+        12,
+        4,
+        -3
+      ],
+      "size": [
+        10,
+        8,
+        7
+      ],
+      "bbox": {
+        "min": [
+          12,
+          4,
+          -3
+        ],
+        "max": [
+          21,
+          11,
+          3
+        ]
+      },
+      "footprint_xz": {
+        "min": [
+          12,
+          -3
+        ],
+        "max": [
+          21,
+          3
+        ]
+      },
+      "rotation": 0,
+      "palette_index": 0,
+      "entrances": [
+        {
+          "entrance_id": "bldg_002_ent_0",
+          "is_primary": true,
+          "role": "street_entrance",
+          "world_pos": [
+            14,
+            5,
+            0
+          ],
+          "door_world_positions": [
+            [
+              14,
+              5,
+              0
+            ]
+          ],
+          "connector_world_positions": [
+            [
+              12,
+              5,
+              0
+            ]
+          ],
+          "door_facing": "east",
+          "outdoor_facing": "west",
+          "connected_road_segment_id": "road_spur_017",
+          "approach_world_pos": [
+            11,
+            5,
+            0
+          ]
+        }
+      ],
+      "primary_entrance_id": "bldg_002_ent_0"
+    },
+    {
+      "template_id": "minecraft:village/plains/houses/plains_meeting_point_5",
+      "worldgen_tier": "core_building",
+      "structure_kind": "complete_building",
+      "category": "village",
+      "subcategory": "town_center",
+      "style": "plains",
+      "abandoned": false,
+      "keywords": [
+        "complete_building",
+        "core_building",
+        "normal",
+        "plains",
+        "town_center",
+        "village"
+      ],
+      "placement_ground_y": 1,
+      "placement_ground_source": "street_connector",
+      "instance_id": "bldg_003",
+      "origin": [
+        -5,
+        4,
+        14
+      ],
+      "size": [
+        11,
+        6,
+        10
+      ],
+      "bbox": {
+        "min": [
+          -5,
+          4,
+          14
+        ],
+        "max": [
+          5,
+          9,
+          23
+        ]
+      },
+      "footprint_xz": {
+        "min": [
+          -5,
+          14
+        ],
+        "max": [
+          5,
+          23
+        ]
+      },
+      "rotation": 90,
+      "palette_index": 0,
+      "entrances": [
+        {
+          "entrance_id": "bldg_003_ent_0",
+          "is_primary": true,
+          "role": "street_connection",
+          "world_pos": [
+            0,
+            5,
+            14
+          ],
+          "door_world_positions": [],
+          "connector_world_positions": [
+            [
+              0,
+              5,
+              14
+            ]
+          ],
+          "door_facing": null,
+          "outdoor_facing": "north",
+          "connected_road_segment_id": "road_spur_018",
+          "approach_world_pos": [
+            0,
+            5,
+            13
+          ]
+        }
+      ],
+      "primary_entrance_id": "bldg_003_ent_0"
+    },
+    {
+      "template_id": "minecraft:village/plains/houses/plains_meeting_point_4",
+      "worldgen_tier": "core_building",
+      "structure_kind": "complete_building",
+      "category": "village",
+      "subcategory": "town_center",
+      "style": "plains",
+      "abandoned": false,
+      "keywords": [
+        "complete_building",
+        "core_building",
+        "normal",
+        "plains",
+        "town_center",
+        "village"
+      ],
+      "placement_ground_y": 1,
+      "placement_ground_source": "street_connector",
+      "instance_id": "bldg_004",
+      "origin": [
+        -21,
+        4,
+        -6
+      ],
+      "size": [
+        10,
+        7,
+        16
+      ],
+      "bbox": {
+        "min": [
+          -21,
+          4,
+          -6
+        ],
+        "max": [
+          -12,
+          10,
+          9
+        ]
+      },
+      "footprint_xz": {
+        "min": [
+          -21,
+          -6
+        ],
+        "max": [
+          -12,
+          9
+        ]
+      },
+      "rotation": 180,
+      "palette_index": 0,
+      "entrances": [
+        {
+          "entrance_id": "bldg_004_ent_0",
+          "is_primary": true,
+          "role": "street_connection",
+          "world_pos": [
+            -12,
+            5,
+            1
+          ],
+          "door_world_positions": [],
+          "connector_world_positions": [
+            [
+              -12,
+              5,
+              1
+            ]
+          ],
+          "door_facing": null,
+          "outdoor_facing": "east",
+          "connected_road_segment_id": "road_spur_019",
+          "approach_world_pos": [
+            -11,
+            5,
+            1
+          ]
+        }
+      ],
+      "primary_entrance_id": "bldg_004_ent_0"
+    },
+    {
+      "template_id": "minecraft:village/plains/houses/plains_fisher_cottage_1",
+      "worldgen_tier": "core_building",
+      "structure_kind": "complete_building",
+      "category": "village",
+      "subcategory": "facility",
+      "style": "plains",
+      "abandoned": false,
+      "keywords": [
+        "complete_building",
+        "core_building",
+        "facility",
+        "fisher",
+        "normal",
+        "plains",
+        "village"
+      ],
+      "placement_ground_y": 2,
+      "placement_ground_source": "street_connector",
+      "instance_id": "bldg_005",
+      "origin": [
+        -7,
+        3,
+        -22
+      ],
+      "size": [
+        10,
+        9,
+        11
+      ],
+      "bbox": {
+        "min": [
+          -7,
+          3,
+          -22
+        ],
+        "max": [
+          2,
+          11,
+          -12
+        ]
+      },
+      "footprint_xz": {
+        "min": [
+          -7,
+          -22
+        ],
+        "max": [
+          2,
+          -12
+        ]
+      },
+      "rotation": 270,
+      "palette_index": 0,
+      "entrances": [
+        {
+          "entrance_id": "bldg_005_ent_0",
+          "is_primary": false,
+          "role": "unknown",
+          "world_pos": [
+            -2,
+            6,
+            -13
+          ],
+          "door_world_positions": [
+            [
+              -2,
+              6,
+              -13
+            ]
+          ],
+          "connector_world_positions": [],
+          "door_facing": "north",
+          "outdoor_facing": null,
+          "connected_road_segment_id": null,
+          "approach_world_pos": null
+        },
+        {
+          "entrance_id": "bldg_005_ent_1",
+          "is_primary": false,
+          "role": "unknown",
+          "world_pos": [
+            -2,
+            6,
+            -17
+          ],
+          "door_world_positions": [
+            [
+              -2,
+              6,
+              -17
+            ]
+          ],
+          "connector_world_positions": [],
+          "door_facing": "south",
+          "outdoor_facing": null,
+          "connected_road_segment_id": null,
+          "approach_world_pos": null
+        },
+        {
+          "entrance_id": "bldg_005_ent_2",
+          "is_primary": true,
+          "role": "street_connection",
+          "world_pos": [
+            0,
+            5,
+            -12
+          ],
+          "door_world_positions": [],
+          "connector_world_positions": [
+            [
+              0,
+              5,
+              -12
+            ]
+          ],
+          "door_facing": null,
+          "outdoor_facing": "south",
+          "connected_road_segment_id": "road_spur_020",
+          "approach_world_pos": [
+            0,
+            5,
+            -11
+          ]
+        }
+      ],
+      "primary_entrance_id": "bldg_005_ent_2"
+    },
+    {
+      "template_id": "minecraft:village/plains/houses/plains_animal_pen_2",
+      "worldgen_tier": "core_building",
+      "structure_kind": "complete_building",
+      "category": "village",
+      "subcategory": "animal_pen",
+      "style": "plains",
+      "abandoned": false,
+      "keywords": [
+        "animal_pen",
+        "complete_building",
+        "core_building",
+        "normal",
+        "plains",
+        "village"
+      ],
+      "placement_ground_y": 1,
+      "placement_ground_source": "street_connector",
+      "instance_id": "bldg_006",
+      "origin": [
+        26,
+        4,
+        -4
+      ],
+      "size": [
+        11,
+        7,
+        7
+      ],
+      "bbox": {
+        "min": [
+          26,
+          4,
+          -4
+        ],
+        "max": [
+          36,
+          10,
+          2
+        ]
+      },
+      "footprint_xz": {
+        "min": [
+          26,
+          -4
+        ],
+        "max": [
+          36,
+          2
+        ]
+      },
+      "rotation": 270,
+      "palette_index": 0,
+      "entrances": [
+        {
+          "entrance_id": "bldg_006_ent_0",
+          "is_primary": true,
+          "role": "street_connection",
+          "world_pos": [
+            31,
+            5,
+            2
+          ],
+          "door_world_positions": [],
+          "connector_world_positions": [
+            [
+              31,
+              5,
+              2
+            ]
+          ],
+          "door_facing": null,
+          "outdoor_facing": "south",
+          "connected_road_segment_id": "road_spur_021",
+          "approach_world_pos": [
+            31,
+            5,
+            3
+          ]
+        }
+      ],
+      "primary_entrance_id": "bldg_006_ent_0"
+    },
+    {
+      "template_id": "minecraft:village/plains/houses/plains_small_farm_1",
+      "worldgen_tier": "core_building",
+      "structure_kind": "complete_building",
+      "category": "village",
+      "subcategory": "farm",
+      "style": "plains",
+      "abandoned": false,
+      "keywords": [
+        "complete_building",
+        "core_building",
+        "farm",
+        "normal",
+        "plains",
+        "small",
+        "village"
+      ],
+      "placement_ground_y": 0,
+      "placement_ground_source": "street_connector",
+      "instance_id": "bldg_007",
+      "origin": [
+        -34,
+        5,
+        -2
+      ],
+      "size": [
+        9,
+        6,
+        7
+      ],
+      "bbox": {
+        "min": [
+          -34,
+          5,
+          -2
+        ],
+        "max": [
+          -26,
+          10,
+          4
+        ]
+      },
+      "footprint_xz": {
+        "min": [
+          -34,
+          -2
+        ],
+        "max": [
+          -26,
+          4
+        ]
+      },
+      "rotation": 90,
+      "palette_index": 0,
+      "entrances": [
+        {
+          "entrance_id": "bldg_007_ent_0",
+          "is_primary": true,
+          "role": "street_connection",
+          "world_pos": [
+            -30,
+            5,
+            -2
+          ],
+          "door_world_positions": [],
+          "connector_world_positions": [
+            [
+              -30,
+              5,
+              -2
+            ]
+          ],
+          "door_facing": null,
+          "outdoor_facing": "north",
+          "connected_road_segment_id": "road_spur_022",
+          "approach_world_pos": [
+            -30,
+            5,
+            -3
+          ]
+        }
+      ],
+      "primary_entrance_id": "bldg_007_ent_0"
+    },
+    {
+      "template_id": "minecraft:village/plains/houses/plains_large_farm_1",
+      "worldgen_tier": "core_building",
+      "structure_kind": "complete_building",
+      "category": "village",
+      "subcategory": "farm",
+      "style": "plains",
+      "abandoned": false,
+      "keywords": [
+        "complete_building",
+        "core_building",
+        "farm",
+        "large",
+        "normal",
+        "plains",
+        "village"
+      ],
+      "placement_ground_y": 0,
+      "placement_ground_source": "street_connector",
+      "instance_id": "bldg_008",
+      "origin": [
+        -20,
+        5,
+        -25
+      ],
+      "size": [
+        9,
+        6,
+        13
+      ],
+      "bbox": {
+        "min": [
+          -20,
+          5,
+          -25
+        ],
+        "max": [
+          -12,
+          10,
+          -13
+        ]
+      },
+      "footprint_xz": {
+        "min": [
+          -20,
+          -25
+        ],
+        "max": [
+          -12,
+          -13
+        ]
+      },
+      "rotation": 270,
+      "palette_index": 0,
+      "entrances": [
+        {
+          "entrance_id": "bldg_008_ent_0",
+          "is_primary": true,
+          "role": "street_connection",
+          "world_pos": [
+            -16,
+            5,
+            -13
+          ],
+          "door_world_positions": [],
+          "connector_world_positions": [
+            [
+              -16,
+              5,
+              -13
+            ]
+          ],
+          "door_facing": null,
+          "outdoor_facing": "south",
+          "connected_road_segment_id": "road_spur_023",
+          "approach_world_pos": [
+            -16,
+            5,
+            -12
+          ]
+        }
+      ],
+      "primary_entrance_id": "bldg_008_ent_0"
+    },
+    {
+      "template_id": "minecraft:village/plains/houses/plains_accessory_1",
+      "worldgen_tier": "prop",
+      "structure_kind": "prop",
+      "category": "village",
+      "subcategory": "decoration",
+      "style": "plains",
+      "abandoned": false,
+      "keywords": [
+        "decoration",
+        "normal",
+        "plains",
+        "prop",
+        "village"
+      ],
+      "placement_ground_y": 0,
+      "placement_ground_source": "street_connector",
+      "instance_id": "bldg_009",
+      "origin": [
+        5,
+        5,
+        -13
+      ],
+      "size": [
+        5,
+        2,
+        3
+      ],
+      "bbox": {
+        "min": [
+          5,
+          5,
+          -13
+        ],
+        "max": [
+          9,
+          6,
+          -11
+        ]
+      },
+      "footprint_xz": {
+        "min": [
+          5,
+          -13
+        ],
+        "max": [
+          9,
+          -11
+        ]
+      },
+      "rotation": 270,
+      "palette_index": 0,
+      "entrances": [
+        {
+          "entrance_id": "bldg_009_ent_0",
+          "is_primary": true,
+          "role": "street_connection",
+          "world_pos": [
+            5,
+            5,
+            -11
+          ],
+          "door_world_positions": [],
+          "connector_world_positions": [
+            [
+              5,
+              5,
+              -11
+            ]
+          ],
+          "door_facing": null,
+          "outdoor_facing": "south",
+          "connected_road_segment_id": "road_spur_024",
+          "approach_world_pos": [
+            5,
+            5,
+            -10
+          ]
+        }
+      ],
+      "primary_entrance_id": "bldg_009_ent_0"
+    },
+    {
+      "template_id": "minecraft:village/plains/plains_lamp_1",
+      "worldgen_tier": "prop",
+      "structure_kind": "prop",
+      "category": "village",
+      "subcategory": "decoration",
+      "style": "plains",
+      "abandoned": false,
+      "keywords": [
+        "decoration",
+        "lamp",
+        "normal",
+        "plains",
+        "prop",
+        "village"
+      ],
+      "placement_ground_y": 0,
+      "placement_ground_source": "bottom_jigsaw",
+      "instance_id": "bldg_010",
+      "origin": [
+        8,
+        5,
+        11
+      ],
+      "size": [
+        3,
+        4,
+        3
+      ],
+      "bbox": {
+        "min": [
+          8,
+          5,
+          11
+        ],
+        "max": [
+          10,
+          8,
+          13
+        ]
+      },
+      "footprint_xz": {
+        "min": [
+          8,
+          11
+        ],
+        "max": [
+          10,
+          13
+        ]
+      },
+      "rotation": 180,
+      "palette_index": 0,
+      "entrances": [
+        {
+          "entrance_id": "bldg_010_ent_0",
+          "is_primary": true,
+          "role": "virtual_front",
+          "world_pos": [
+            9,
+            5,
+            11
+          ],
+          "door_world_positions": [],
+          "connector_world_positions": [],
+          "door_facing": null,
+          "outdoor_facing": "north",
+          "connected_road_segment_id": "road_spur_025",
+          "approach_world_pos": [
+            9,
+            5,
+            10
+          ]
+        }
+      ],
+      "primary_entrance_id": "bldg_010_ent_0"
+    }
+  ],
+  "road_network": {
+    "road_block": "minecraft:grass_path",
+    "surface_y": 4,
+    "main_width": 3,
+    "spur_width": 2,
+    "nodes": [
+      {
+        "node_id": "node_000",
+        "kind": "intersection",
+        "world_pos": [
+          -8,
+          5,
+          -8
+        ]
+      },
+      {
+        "node_id": "node_001",
+        "kind": "spur_junction",
+        "world_pos": [
+          0,
+          5,
+          -8
+        ]
+      },
+      {
+        "node_id": "node_002",
+        "kind": "spur_junction",
+        "world_pos": [
+          5,
+          5,
+          -8
+        ]
+      },
+      {
+        "node_id": "node_003",
+        "kind": "intersection",
+        "world_pos": [
+          8,
+          5,
+          -8
+        ]
+      },
+      {
+        "node_id": "node_004",
+        "kind": "intersection",
+        "world_pos": [
+          -8,
+          5,
+          8
+        ]
+      },
+      {
+        "node_id": "node_005",
+        "kind": "spur_junction",
+        "world_pos": [
+          0,
+          5,
+          8
+        ]
+      },
+      {
+        "node_id": "node_006",
+        "kind": "intersection",
+        "world_pos": [
+          8,
+          5,
+          8
+        ]
+      },
+      {
+        "node_id": "node_007",
+        "kind": "spur_junction",
+        "world_pos": [
+          -8,
+          5,
+          1
+        ]
+      },
+      {
+        "node_id": "node_008",
+        "kind": "spur_junction",
+        "world_pos": [
+          8,
+          5,
+          0
+        ]
+      },
+      {
+        "node_id": "node_009",
+        "kind": "intersection",
+        "world_pos": [
+          -38,
+          5,
+          -8
+        ]
+      },
+      {
+        "node_id": "node_010",
+        "kind": "spur_junction",
+        "world_pos": [
+          -30,
+          5,
+          -8
+        ]
+      },
+      {
+        "node_id": "node_011",
+        "kind": "spur_junction",
+        "world_pos": [
+          -16,
+          5,
+          -8
+        ]
+      },
+      {
+        "node_id": "node_012",
+        "kind": "spur_junction",
+        "world_pos": [
+          9,
+          5,
+          8
+        ]
+      },
+      {
+        "node_id": "node_013",
+        "kind": "spur_junction",
+        "world_pos": [
+          31,
+          5,
+          8
+        ]
+      },
+      {
+        "node_id": "node_014",
+        "kind": "intersection",
+        "world_pos": [
+          40,
+          5,
+          8
+        ]
+      },
+      {
+        "node_id": "node_015",
+        "kind": "building_approach",
+        "world_pos": [
+          0,
+          5,
+          6
+        ],
+        "building_id": "bldg_001"
+      },
+      {
+        "node_id": "node_016",
+        "kind": "building_approach",
+        "world_pos": [
+          11,
+          5,
+          0
+        ],
+        "building_id": "bldg_002"
+      },
+      {
+        "node_id": "node_017",
+        "kind": "building_approach",
+        "world_pos": [
+          0,
+          5,
+          13
+        ],
+        "building_id": "bldg_003"
+      },
+      {
+        "node_id": "node_018",
+        "kind": "building_approach",
+        "world_pos": [
+          -11,
+          5,
+          1
+        ],
+        "building_id": "bldg_004"
+      },
+      {
+        "node_id": "node_019",
+        "kind": "building_approach",
+        "world_pos": [
+          0,
+          5,
+          -11
+        ],
+        "building_id": "bldg_005"
+      },
+      {
+        "node_id": "node_020",
+        "kind": "building_approach",
+        "world_pos": [
+          31,
+          5,
+          3
+        ],
+        "building_id": "bldg_006"
+      },
+      {
+        "node_id": "node_021",
+        "kind": "building_approach",
+        "world_pos": [
+          -30,
+          5,
+          -3
+        ],
+        "building_id": "bldg_007"
+      },
+      {
+        "node_id": "node_022",
+        "kind": "building_approach",
+        "world_pos": [
+          -16,
+          5,
+          -12
+        ],
+        "building_id": "bldg_008"
+      },
+      {
+        "node_id": "node_023",
+        "kind": "building_approach",
+        "world_pos": [
+          5,
+          5,
+          -10
+        ],
+        "building_id": "bldg_009"
+      },
+      {
+        "node_id": "node_024",
+        "kind": "building_approach",
+        "world_pos": [
+          9,
+          5,
+          10
+        ],
+        "building_id": "bldg_010"
+      }
+    ],
+    "segments": [
+      {
+        "segment_id": "road_main_001",
+        "kind": "main",
+        "axis": "x",
+        "from_node": "node_000",
+        "to_node": "node_001",
+        "width": 3,
+        "centerline": [
+          [
+            -8,
+            5,
+            -8
+          ],
+          [
+            0,
+            5,
+            -8
+          ]
+        ],
+        "bbox_xz": {
+          "min": [
+            -8,
+            -9
+          ],
+          "max": [
+            0,
+            -7
+          ]
+        },
+        "target_building_id": null
+      },
+      {
+        "segment_id": "road_main_002",
+        "kind": "main",
+        "axis": "x",
+        "from_node": "node_001",
+        "to_node": "node_002",
+        "width": 3,
+        "centerline": [
+          [
+            0,
+            5,
+            -8
+          ],
+          [
+            5,
+            5,
+            -8
+          ]
+        ],
+        "bbox_xz": {
+          "min": [
+            0,
+            -9
+          ],
+          "max": [
+            5,
+            -7
+          ]
+        },
+        "target_building_id": null
+      },
+      {
+        "segment_id": "road_main_003",
+        "kind": "main",
+        "axis": "x",
+        "from_node": "node_002",
+        "to_node": "node_003",
+        "width": 3,
+        "centerline": [
+          [
+            5,
+            5,
+            -8
+          ],
+          [
+            8,
+            5,
+            -8
+          ]
+        ],
+        "bbox_xz": {
+          "min": [
+            5,
+            -9
+          ],
+          "max": [
+            8,
+            -7
+          ]
+        },
+        "target_building_id": null
+      },
+      {
+        "segment_id": "road_main_004",
+        "kind": "main",
+        "axis": "x",
+        "from_node": "node_004",
+        "to_node": "node_005",
+        "width": 3,
+        "centerline": [
+          [
+            -8,
+            5,
+            8
+          ],
+          [
+            0,
+            5,
+            8
+          ]
+        ],
+        "bbox_xz": {
+          "min": [
+            -8,
+            7
+          ],
+          "max": [
+            0,
+            9
+          ]
+        },
+        "target_building_id": null
+      },
+      {
+        "segment_id": "road_main_005",
+        "kind": "main",
+        "axis": "x",
+        "from_node": "node_005",
+        "to_node": "node_006",
+        "width": 3,
+        "centerline": [
+          [
+            0,
+            5,
+            8
+          ],
+          [
+            8,
+            5,
+            8
+          ]
+        ],
+        "bbox_xz": {
+          "min": [
+            0,
+            7
+          ],
+          "max": [
+            8,
+            9
+          ]
+        },
+        "target_building_id": null
+      },
+      {
+        "segment_id": "road_main_006",
+        "kind": "main",
+        "axis": "z",
+        "from_node": "node_000",
+        "to_node": "node_007",
+        "width": 3,
+        "centerline": [
+          [
+            -8,
+            5,
+            -8
+          ],
+          [
+            -8,
+            5,
+            1
+          ]
+        ],
+        "bbox_xz": {
+          "min": [
+            -9,
+            -8
+          ],
+          "max": [
+            -7,
+            1
+          ]
+        },
+        "target_building_id": null
+      },
+      {
+        "segment_id": "road_main_007",
+        "kind": "main",
+        "axis": "z",
+        "from_node": "node_007",
+        "to_node": "node_004",
+        "width": 3,
+        "centerline": [
+          [
+            -8,
+            5,
+            1
+          ],
+          [
+            -8,
+            5,
+            8
+          ]
+        ],
+        "bbox_xz": {
+          "min": [
+            -9,
+            1
+          ],
+          "max": [
+            -7,
+            8
+          ]
+        },
+        "target_building_id": null
+      },
+      {
+        "segment_id": "road_main_008",
+        "kind": "main",
+        "axis": "z",
+        "from_node": "node_003",
+        "to_node": "node_008",
+        "width": 3,
+        "centerline": [
+          [
+            8,
+            5,
+            -8
+          ],
+          [
+            8,
+            5,
+            0
+          ]
+        ],
+        "bbox_xz": {
+          "min": [
+            7,
+            -8
+          ],
+          "max": [
+            9,
+            0
+          ]
+        },
+        "target_building_id": null
+      },
+      {
+        "segment_id": "road_main_009",
+        "kind": "main",
+        "axis": "z",
+        "from_node": "node_008",
+        "to_node": "node_006",
+        "width": 3,
+        "centerline": [
+          [
+            8,
+            5,
+            0
+          ],
+          [
+            8,
+            5,
+            8
+          ]
+        ],
+        "bbox_xz": {
+          "min": [
+            7,
+            0
+          ],
+          "max": [
+            9,
+            8
+          ]
+        },
+        "target_building_id": null
+      },
+      {
+        "segment_id": "road_main_010",
+        "kind": "main",
+        "axis": "x",
+        "from_node": "node_009",
+        "to_node": "node_010",
+        "width": 3,
+        "centerline": [
+          [
+            -38,
+            5,
+            -8
+          ],
+          [
+            -30,
+            5,
+            -8
+          ]
+        ],
+        "bbox_xz": {
+          "min": [
+            -38,
+            -9
+          ],
+          "max": [
+            -30,
+            -7
+          ]
+        },
+        "target_building_id": null
+      },
+      {
+        "segment_id": "road_main_011",
+        "kind": "main",
+        "axis": "x",
+        "from_node": "node_010",
+        "to_node": "node_011",
+        "width": 3,
+        "centerline": [
+          [
+            -30,
+            5,
+            -8
+          ],
+          [
+            -16,
+            5,
+            -8
+          ]
+        ],
+        "bbox_xz": {
+          "min": [
+            -30,
+            -9
+          ],
+          "max": [
+            -16,
+            -7
+          ]
+        },
+        "target_building_id": null
+      },
+      {
+        "segment_id": "road_main_012",
+        "kind": "main",
+        "axis": "x",
+        "from_node": "node_011",
+        "to_node": "node_000",
+        "width": 3,
+        "centerline": [
+          [
+            -16,
+            5,
+            -8
+          ],
+          [
+            -8,
+            5,
+            -8
+          ]
+        ],
+        "bbox_xz": {
+          "min": [
+            -16,
+            -9
+          ],
+          "max": [
+            -8,
+            -7
+          ]
+        },
+        "target_building_id": null
+      },
+      {
+        "segment_id": "road_main_013",
+        "kind": "main",
+        "axis": "x",
+        "from_node": "node_006",
+        "to_node": "node_012",
+        "width": 3,
+        "centerline": [
+          [
+            8,
+            5,
+            8
+          ],
+          [
+            9,
+            5,
+            8
+          ]
+        ],
+        "bbox_xz": {
+          "min": [
+            8,
+            7
+          ],
+          "max": [
+            9,
+            9
+          ]
+        },
+        "target_building_id": null
+      },
+      {
+        "segment_id": "road_main_014",
+        "kind": "main",
+        "axis": "x",
+        "from_node": "node_012",
+        "to_node": "node_013",
+        "width": 3,
+        "centerline": [
+          [
+            9,
+            5,
+            8
+          ],
+          [
+            31,
+            5,
+            8
+          ]
+        ],
+        "bbox_xz": {
+          "min": [
+            9,
+            7
+          ],
+          "max": [
+            31,
+            9
+          ]
+        },
+        "target_building_id": null
+      },
+      {
+        "segment_id": "road_main_015",
+        "kind": "main",
+        "axis": "x",
+        "from_node": "node_013",
+        "to_node": "node_014",
+        "width": 3,
+        "centerline": [
+          [
+            31,
+            5,
+            8
+          ],
+          [
+            40,
+            5,
+            8
+          ]
+        ],
+        "bbox_xz": {
+          "min": [
+            31,
+            7
+          ],
+          "max": [
+            40,
+            9
+          ]
+        },
+        "target_building_id": null
+      },
+      {
+        "segment_id": "road_spur_016",
+        "kind": "spur",
+        "axis": "z",
+        "from_node": "node_005",
+        "to_node": "node_015",
+        "width": 2,
+        "centerline": [
+          [
+            0,
+            5,
+            8
+          ],
+          [
+            0,
+            5,
+            6
+          ]
+        ],
+        "bbox_xz": {
+          "min": [
+            0,
+            6
+          ],
+          "max": [
+            1,
+            8
+          ]
+        },
+        "target_building_id": "bldg_001"
+      },
+      {
+        "segment_id": "road_spur_017",
+        "kind": "spur",
+        "axis": "x",
+        "from_node": "node_008",
+        "to_node": "node_016",
+        "width": 2,
+        "centerline": [
+          [
+            8,
+            5,
+            0
+          ],
+          [
+            11,
+            5,
+            0
+          ]
+        ],
+        "bbox_xz": {
+          "min": [
+            8,
+            0
+          ],
+          "max": [
+            11,
+            1
+          ]
+        },
+        "target_building_id": "bldg_002"
+      },
+      {
+        "segment_id": "road_spur_018",
+        "kind": "spur",
+        "axis": "z",
+        "from_node": "node_005",
+        "to_node": "node_017",
+        "width": 2,
+        "centerline": [
+          [
+            0,
+            5,
+            8
+          ],
+          [
+            0,
+            5,
+            13
+          ]
+        ],
+        "bbox_xz": {
+          "min": [
+            0,
+            8
+          ],
+          "max": [
+            1,
+            13
+          ]
+        },
+        "target_building_id": "bldg_003"
+      },
+      {
+        "segment_id": "road_spur_019",
+        "kind": "spur",
+        "axis": "x",
+        "from_node": "node_007",
+        "to_node": "node_018",
+        "width": 2,
+        "centerline": [
+          [
+            -8,
+            5,
+            1
+          ],
+          [
+            -11,
+            5,
+            1
+          ]
+        ],
+        "bbox_xz": {
+          "min": [
+            -11,
+            1
+          ],
+          "max": [
+            -8,
+            2
+          ]
+        },
+        "target_building_id": "bldg_004"
+      },
+      {
+        "segment_id": "road_spur_020",
+        "kind": "spur",
+        "axis": "z",
+        "from_node": "node_001",
+        "to_node": "node_019",
+        "width": 2,
+        "centerline": [
+          [
+            0,
+            5,
+            -8
+          ],
+          [
+            0,
+            5,
+            -11
+          ]
+        ],
+        "bbox_xz": {
+          "min": [
+            0,
+            -11
+          ],
+          "max": [
+            1,
+            -8
+          ]
+        },
+        "target_building_id": "bldg_005"
+      },
+      {
+        "segment_id": "road_spur_021",
+        "kind": "spur",
+        "axis": "z",
+        "from_node": "node_013",
+        "to_node": "node_020",
+        "width": 2,
+        "centerline": [
+          [
+            31,
+            5,
+            8
+          ],
+          [
+            31,
+            5,
+            3
+          ]
+        ],
+        "bbox_xz": {
+          "min": [
+            31,
+            3
+          ],
+          "max": [
+            32,
+            8
+          ]
+        },
+        "target_building_id": "bldg_006"
+      },
+      {
+        "segment_id": "road_spur_022",
+        "kind": "spur",
+        "axis": "z",
+        "from_node": "node_010",
+        "to_node": "node_021",
+        "width": 2,
+        "centerline": [
+          [
+            -30,
+            5,
+            -8
+          ],
+          [
+            -30,
+            5,
+            -3
+          ]
+        ],
+        "bbox_xz": {
+          "min": [
+            -30,
+            -8
+          ],
+          "max": [
+            -29,
+            -3
+          ]
+        },
+        "target_building_id": "bldg_007"
+      },
+      {
+        "segment_id": "road_spur_023",
+        "kind": "spur",
+        "axis": "z",
+        "from_node": "node_011",
+        "to_node": "node_022",
+        "width": 2,
+        "centerline": [
+          [
+            -16,
+            5,
+            -8
+          ],
+          [
+            -16,
+            5,
+            -12
+          ]
+        ],
+        "bbox_xz": {
+          "min": [
+            -16,
+            -12
+          ],
+          "max": [
+            -15,
+            -8
+          ]
+        },
+        "target_building_id": "bldg_008"
+      },
+      {
+        "segment_id": "road_spur_024",
+        "kind": "spur",
+        "axis": "z",
+        "from_node": "node_002",
+        "to_node": "node_023",
+        "width": 1,
+        "centerline": [
+          [
+            5,
+            5,
+            -8
+          ],
+          [
+            5,
+            5,
+            -10
+          ]
+        ],
+        "bbox_xz": {
+          "min": [
+            5,
+            -10
+          ],
+          "max": [
+            5,
+            -8
+          ]
+        },
+        "target_building_id": "bldg_009"
+      },
+      {
+        "segment_id": "road_spur_025",
+        "kind": "spur",
+        "axis": "z",
+        "from_node": "node_012",
+        "to_node": "node_024",
+        "width": 1,
+        "centerline": [
+          [
+            9,
+            5,
+            8
+          ],
+          [
+            9,
+            5,
+            10
+          ]
+        ],
+        "bbox_xz": {
+          "min": [
+            9,
+            8
+          ],
+          "max": [
+            9,
+            10
+          ]
+        },
+        "target_building_id": "bldg_010"
+      }
+    ]
+  }
+}

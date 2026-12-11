@@ -2,7 +2,7 @@
 
 从仓库根目录运行::
 
-    python -m mcvln.instruction --map-dir mcvln/world_generation/output/maps/demo
+    python -m mcvln.instruction --map-dir output/maps/demo
 
 从包含 instruction/ 的目录运行::
 

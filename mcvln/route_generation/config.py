@@ -38,7 +38,7 @@ class RouteConfig:
     no_revisit_grid: bool = True
 
     # 输出目录
-    output_dir: str | Path = "output/routes"
+    output_dir: str | Path = Path(__file__).resolve().parents[2] / "output" / "routes"
 
     @classmethod
     def from_map_dir(cls, map_dir: str | Path, **options):

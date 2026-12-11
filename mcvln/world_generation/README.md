@@ -4,16 +4,16 @@
 
 ## 快速生成一张地图
 
-依赖由主项目根目录的 `requirements.txt` 统一管理。离线生成使用 `nbtlib==2.0.4` 和 `numpy>=1.24,<2`。安装主项目依赖后，进入含有本 README 的外层 `world_generation/` 目录运行以下命令。
+依赖由主项目根目录的 `requirements.txt` 统一管理。离线生成使用 `nbtlib==2.0.4` 和 `numpy>=1.24,<2`。安装主项目依赖后，从仓库根目录进入 `mcvln/world_generation/` 运行以下命令。仓库根目录的 `output/` 与 `mcvln/` 并列，地图集中保存在 `output/maps/<地图名>/`。
 
 ```shell
-python -m generation generate --output-dir output/maps/demo --seed 42 --topology crossroads --building-count 3
-python -m generation verify-map --map-dir output/maps/demo
+python -m generation generate --output-dir ../../output/maps/demo --seed 42 --topology crossroads --building-count 3
+python -m generation verify-map --map-dir ../../output/maps/demo
 ```
 
 这会生成一张有 3 栋主体建筑的十字街地图。校验命令从磁盘重新读取地图，检查世界存档、体素数组和语义清单是否一致。生成下一张地图时，换一个输出目录即可。固定种子、模板库和生成参数可以复现同一布局。
 
-| 在 `output/maps/demo/` 中 | 内容与用途 |
+| 在仓库根目录的 `output/maps/demo/` 中 | 内容与用途 |
 | --- | --- |
 | `world/` | Minecraft 世界存档，包含 `level.dat` 和 `region/*.mca`。将这个目录交给游戏或模拟器加载。 |
 | `voxels.npz` | 方块网格、原点和调色板。网格按 `(X, Y, Z)` 排列，供 `walkable_map` 扫描地面、脚部和头部空间。 |
@@ -29,10 +29,10 @@ python -m generation verify-map --map-dir output/maps/demo
 | `instruction` | `manifest.json`、`routes/routes.json` | `instructions/instructions.json`（英文导航指令） |
 | `capture` | `world/`、`routes/routes.json`、`instructions/instructions.json` | `capture/index.json` 和逐路线的 RGB 帧、位姿、动作、指令对齐记录 |
 
-上面的示例地图位于仓库的 `mcvln/world_generation/output/maps/demo/`。从**仓库根目录**运行以下命令，路线命令会在缺少 `walkable_map.json` 时先生成它，再采样完整长路线。
+上面的示例地图位于仓库的 `output/maps/demo/`。从**仓库根目录**运行以下命令，路线命令会在缺少 `walkable_map.json` 时先生成它，再采样完整长路线。
 
 ```shell
-python -m mcvln.route_generation --map-dir mcvln/world_generation/output/maps/demo --num-routes 10 --seed 42
+python -m mcvln.route_generation --map-dir output/maps/demo --num-routes 10 --seed 42
 ```
 
 坐标约定见[可通行地图 README](../walkable_map/README.md)，路线字段和采样参数见[路线生成 README](../route_generation/README.md)。
@@ -44,7 +44,7 @@ Minecraft 1.16.5 JAR
     ↓ mc_template build
 mc_template/library/       可重复使用的模板库
     ↓ generation generate
-output/maps/demo/          本次生成的地图
+../../output/maps/demo/    本次生成的地图
 ```
 
 | 目录 | 职责 |
@@ -56,7 +56,7 @@ output/maps/demo/          本次生成的地图
 
 ### 重建或更换模板库
 
-检查内置模板库是否完整，可以单独运行：
+以下模板命令均在 `mcvln/world_generation/` 目录运行。检查内置模板库是否完整，可以单独运行：
 
 ```shell
 python -m mc_template verify
@@ -65,12 +65,12 @@ python -m mc_template verify
 如果要从自己的 Minecraft 1.16.5 JAR 重建模板库，可把 JAR 放到 `mc_template/assets/minecraft.jar`，或将下一条命令的 `--jar` 改为实际路径。以下示例把模板导出到新目录，并让地图生成器读取这份库。
 
 ```shell
-python -m mc_template build --jar mc_template/assets/minecraft.jar --output output/custom_library
-python -m mc_template verify --output output/custom_library
-python -m generation generate --library output/custom_library --output-dir output/maps/custom_demo --seed 42
+python -m mc_template build --jar mc_template/assets/minecraft.jar --output ../../output/custom_library
+python -m mc_template verify --output ../../output/custom_library
+python -m generation generate --library ../../output/custom_library --output-dir ../../output/maps/custom_demo --seed 42
 ```
 
-修改候选筛选规则后，可用 `python -m mc_template filter --output output/custom_library` 从已有模板库重建候选索引。省略模板命令的 `--output` 或地图命令的 `--library` 时，两边都使用 `mc_template/library/`。
+修改候选筛选规则后，可用 `python -m mc_template filter --output ../../output/custom_library` 从已有模板库重建候选索引。省略模板命令的 `--output` 或地图命令的 `--library` 时，两边都使用 `mc_template/library/`。
 
 ### 调整地图
 

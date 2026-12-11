@@ -423,10 +423,10 @@ demo/
 在仓库根目录运行下面的命令，将地图目录换成自己的目录。
 
 ```shell
-python -m mcvln.route_generation --map-dir mcvln/world_generation/output/maps/demo --num-routes 10 --seed 42
+python -m mcvln.route_generation --map-dir output/maps/demo --num-routes 10 --seed 42
 ```
 
-在仓库的 `mcvln/` 目录运行时，入口为 `python -m route_generation`。命令优先读取 `walkable_map.json`。缺少该文件时，自动调用项目中的 `walkable_map` 从 `voxels.npz` 和 `manifest.json` 生成。默认输出在地图的 `routes/` 子目录，使用 `--output-dir` 可另存一批结果。报告中的 `generated_routes` 是实际生成数，采样不足时命令返回非零状态。
+在仓库的 `mcvln/` 目录运行时，入口为 `python -m route_generation`，示例地图的相对路径为 `../output/maps/demo`。命令优先读取 `walkable_map.json`。缺少该文件时，自动调用项目中的 `walkable_map` 从 `voxels.npz` 和 `manifest.json` 生成。默认输出在地图的 `routes/` 子目录，使用 `--output-dir` 可另存一批结果。报告中的 `generated_routes` 是实际生成数，采样不足时命令返回非零状态。
 
 直接调用 Python 接口前，先用可通行模块生成 `walkable_map.json`。`RouteConfig.from_map_dir` 从目录名和清单取得地图元数据，`generate_routes` 读取已有网格。以下示例同样从仓库根目录运行。
 
@@ -434,7 +434,7 @@ python -m mcvln.route_generation --map-dir mcvln/world_generation/output/maps/de
 from mcvln.route_generation import RouteConfig, generate_routes
 
 config = RouteConfig.from_map_dir(
-    "mcvln/world_generation/output/maps/demo", num_routes=10, seed=42
+    "output/maps/demo", num_routes=10, seed=42
 )
 result = generate_routes(config)
 ```

@@ -137,7 +137,7 @@ from mcvln.walkable_map.config import WalkableConfig
 from mcvln.walkable_map.builder import generate_walkable_map
 
 config = WalkableConfig(
-    map_dir="mcvln/world_generation/output/maps/demo"
+    map_dir="output/maps/demo"
 )
 
 data = generate_walkable_map(config)

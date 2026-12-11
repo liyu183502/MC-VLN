@@ -89,7 +89,7 @@ class InstructionConfig:
         示例::
 
             config = InstructionConfig.from_map_dir(
-                "mcvln/world_generation/output/maps/demo",
+                "output/maps/demo",
                 num_variants=3,
                 seed=42,
             )

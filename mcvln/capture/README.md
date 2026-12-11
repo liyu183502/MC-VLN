@@ -38,7 +38,7 @@
 激活已有的 `mcvln` 环境，从项目根目录执行；替换地图目录和真实路线 ID：
 
 ```bash
-MINESTUDIO_GPU_RENDER=1 xvfb-run -a python -m mcvln.capture --map-dir mcvln/world_generation/output/maps/demo --route-id route_000001 --output-dir capture_try_01
+MINESTUDIO_GPU_RENDER=1 xvfb-run -a python -m mcvln.capture --map-dir output/maps/demo --route-id route_000001 --output-dir capture_try_01
 ```
 
 外层 `xvfb-run -a` 为无头服务器创建虚拟显示，`MINESTUDIO_GPU_RENDER=1` 让 MineStudio 使用已经配置的 VirtualGL/EGL GPU 渲染路径。此命令复用已安装的 Xvfb、xauth 和 VirtualGL，不安装系统组件。
@@ -46,7 +46,7 @@ MINESTUDIO_GPU_RENDER=1 xvfb-run -a python -m mcvln.capture --map-dir mcvln/worl
 运行后，在该地图目录中的 `capture_try_01/route_000001/` 查看结果。确认单路线可以运行后，在新的输出目录采集全部路线：
 
 ```bash
-MINESTUDIO_GPU_RENDER=1 xvfb-run -a python -m mcvln.capture --map-dir mcvln/world_generation/output/maps/demo --output-dir capture_run_01 --json-stdout
+MINESTUDIO_GPU_RENDER=1 xvfb-run -a python -m mcvln.capture --map-dir output/maps/demo --output-dir capture_run_01 --json-stdout
 ```
 
 成功回执包含 `num_routes`、`num_completed`、关联的 `num_instructions`、`index_path` 和 `output_dir`。使用 `--json-stdout` 时，采集期间的标准输出日志重定向到 stderr，stdout 留给 JSON 回执。运行失败返回非零状态。
@@ -59,7 +59,7 @@ MINESTUDIO_GPU_RENDER=1 xvfb-run -a python -m mcvln.capture --map-dir mcvln/worl
 from mcvln.capture import CaptureConfig, capture_routes
 
 config = CaptureConfig.from_map_dir(
-    "mcvln/world_generation/output/maps/demo",
+    "output/maps/demo",
     output_dir="capture_try_01",
     route_ids=["route_000001"],
     render_width=640,
