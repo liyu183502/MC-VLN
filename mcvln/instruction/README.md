@@ -34,6 +34,8 @@
 
 输出文件名固定为 `instructions.json`。`output_dir` 可以调整默认输出目录；`result.save(path)` 可另存到指定文件。
 
+下一步将同一地图目录传给[采集模块](../capture/README.md)。每条路线回放一次，全部英文版本共用画面和动作。
+
 ## 3. 快速开始
 
 ### 命令行

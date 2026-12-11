@@ -16,3 +16,4 @@ torchvision==0.20.1+cu124
 Pillow>=9.1
 av==13.1.0
 psutil
+nbtlib==2.0.4

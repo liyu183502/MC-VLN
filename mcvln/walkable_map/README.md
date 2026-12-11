@@ -154,6 +154,7 @@ print("Output:", config.output_path)
 | `walkable_map` | `voxels.npz`、`manifest.json` | `walkable_map.json` |
 | `route_generation` | `walkable_map.json`、`manifest.json` | `routes/routes.json`（完整长路线）、`routes/generation_report.json`（生成报告） |
 | `instruction` | `manifest.json`、`routes/routes.json` | `instructions/instructions.json`（英文导航指令） |
+| `capture` | `world/`、`routes/routes.json`、`instructions/instructions.json` | `capture/index.json` 和逐路线的 RGB 帧、位姿、动作、指令对齐记录 |
 
 生成完整长路线的命令和 Python 示例见[路线生成 README](../route_generation/README.md)。
 
