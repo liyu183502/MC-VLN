@@ -34,17 +34,17 @@
 
 输出文件名固定为 `instructions.json`。`output_dir` 可以调整默认输出目录；`result.save(path)` 可另存到指定文件。
 
-下一步将同一地图目录传给[采集模块](../capture/README.md)。每条路线回放一次，全部英文版本共用画面和动作。
+下一步将同一地图目录传给[采集模块](../capture/README.md)。采集时用 `--variant-id` 选择每条路线的一份英文指令，默认选 0。采集结果写入仓库根目录的 `dataset/`。
 
 ## 3. 快速开始
 
 ### 命令行
 
 ```shell
-python -m mcvln.instruction --map-dir output/maps/demo --seed 42 --num-variants 3
+python -m mcvln.instruction --map-dir dataset/.staging/maps/map_42 --seed 42 --num-variants 3
 ```
 
-生成完成后，读取 `output/maps/demo/instructions/instructions.json`。
+生成完成后，读取 `dataset/.staging/maps/map_42/instructions/instructions.json`。
 添加 `--json-stdout` 可获得 JSON 回执，字段为 `num_routes`、`num_instructions`、实际 `seed` 和绝对 `output_path`；结果文件仍会保存。
 
 | 参数 | 默认值或含义 |
@@ -69,7 +69,7 @@ CLI 成功退出码为 `0`，运行错误为 `1`，参数错误为 `2`；失败�
 from mcvln.instruction import InstructionConfig, generate_instructions
 
 config = InstructionConfig.from_map_dir(
-    "output/maps/demo",
+    "dataset/.staging/maps/map_42",
     seed=42,
     num_variants=3,
 )
@@ -87,7 +87,7 @@ for item in result.instructions[:3]:
 import json
 from mcvln.instruction import InstructionConfig, generate_from_data
 
-config = InstructionConfig("output/maps/demo", seed=42)
+config = InstructionConfig("dataset/.staging/maps/map_42", seed=42)
 manifest = json.loads(config.manifest_path.read_text(encoding="utf-8"))
 routes = json.loads(config.routes_path.read_text(encoding="utf-8"))
 result = generate_from_data(manifest, routes, config)

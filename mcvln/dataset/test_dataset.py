@@ -269,3 +269,90 @@ class DatasetTests(unittest.TestCase):
         self.assertFalse((self.output / "index.jsonl").exists())
         verify_dataset(train)
         verify_dataset(unseen)
+
+    def test_capture_output_defaults_to_project_and_resolves_overrides_from_cwd(self):
+        from .paths import DEFAULT_DATASET
+
+        self.assertEqual(DEFAULT_DATASET, Path(__file__).resolve().parents[2] / "dataset")
+        self.assertEqual(CaptureConfig(self.map_dir).output_dir, DEFAULT_DATASET)
+        config = CaptureConfig(self.map_dir, output_dir="custom/data")
+        self.assertEqual(config.output_dir, (Path.cwd() / "custom/data").resolve())
+        self.assertEqual(config.world_dir, self.map_dir / "world")
+
+    def test_first_capture_preserves_staging_and_refuses_implicit_overwrite(self):
+        staging = self.output / ".staging"
+        staging.mkdir(parents=True)
+        world = self.map_dir.rename(staging / self.map_dir.name)
+        route, prompts = self.example(world)
+        config = CaptureConfig(world, output_dir=self.output, render_width=8, render_height=6)
+        capture_from_data([route], {"routes": [prompts]}, config, backend=TinyBackend())
+        index = (self.output / "index.jsonl").read_bytes()
+        with self.assertRaises(FileExistsError):
+            capture_from_data([route], {"routes": [prompts]}, config, backend=TinyBackend())
+        self.assertEqual((self.output / "index.jsonl").read_bytes(), index)
+        self.assertEqual((world / "world/level.dat").read_bytes(), b"42")
+        self.assertEqual(verify_dataset(self.output)["episodes"], 1)
+
+    def test_live_append_preserves_unseen_world_and_reuses_training_route(self):
+        self.live_batch("dataset", self.map_dir, unseen=True)
+        previous = load_sample(self.output, "episode_000001")
+        other = self.make_world("map_b", 43)
+        route, prompts = self.example(other)
+        for seed in (11, 22):
+            config = CaptureConfig(other, output_dir=self.output, render_width=8, render_height=6,
+                                   seed=seed, append=True)
+            capture_from_data([route], {"routes": [prompts]}, config, backend=TinyBackend())
+        a, b, c = rows(self.output / "index.jsonl")
+        self.assertEqual(a, previous["index"])
+        self.assertEqual(load_sample(self.output, a["episode_id"])["capture"], previous["capture"])
+        self.assertNotEqual(a["world_id"], b["world_id"])
+        self.assertEqual(b["route_id"], c["route_id"])
+        self.assertNotEqual(b["capture_id"], c["capture_id"])
+        self.assertEqual(read(self.output / "splits/val_unseen.json"), ["episode_000001"])
+        self.assertEqual(read(self.output / "splits/train.json"), ["episode_000002", "episode_000003"])
+        self.assertEqual(verify_dataset(self.output), dict(worlds=2, routes=2, captures=3, episodes=3))
+
+    def test_build_append_keeps_original_frames_and_source_ids(self):
+        first = self.legacy_batch(self.map_dir, color=40)
+        second = self.legacy_batch(self.map_dir, "repeat", color=90)
+        build_dataset([self.map_dir], self.output)
+        build_dataset([self.map_dir], self.output, capture_dirs=[second], append=True)
+        self.assertEqual(verify_dataset(self.output), dict(worlds=1, routes=1, captures=2, episodes=2))
+        for number, src in enumerate((first, second), 1):
+            sample = load_sample(self.output, f"episode_{number:06d}")
+            self.assertEqual(sample["capture"]["source"],
+                             dict(world_id="map_a", route_id="r0", instruction_id="map_a/r0/v000"))
+            self.assertEqual((sample["capture_dir"] / "frames/000001.png").read_bytes(),
+                             (src / "r0/frames/000001.png").read_bytes())
+
+    def test_failed_append_does_not_publish_partial_batch(self):
+        self.live_batch("dataset", self.map_dir)
+        index = (self.output / "index.jsonl").read_bytes()
+        splits = {p: p.read_bytes() for p in (self.output / "splits").glob("*.json")}
+        other = self.make_world("map_b", 43)
+        self.legacy_batch(other)
+        damaged = self.legacy_batch(self.map_dir)
+        (damaged / "r0/frames/000001.png").unlink()
+        with self.assertRaises((ValueError, OSError)):
+            build_dataset([other, self.map_dir], self.output, append=True)
+        self.assertEqual((self.output / "index.jsonl").read_bytes(), index)
+        for path, content in splits.items():
+            self.assertEqual(path.read_bytes(), content)
+        self.assertEqual(verify_dataset(self.output), dict(worlds=1, routes=1, captures=1, episodes=1))
+
+    def test_index_publish_failure_rolls_back_captures_and_splits(self):
+        self.live_batch("dataset", self.map_dir)
+        original = {p: p.read_bytes() for p in self.output.rglob("*") if p.is_file()}
+        other = self.make_world("map_b", 43)
+        self.legacy_batch(other)
+        replace = Path.replace
+
+        def fail_index(path, target):
+            if target == self.output / "index.jsonl":
+                raise PermissionError("index unavailable")
+            return replace(path, target)
+
+        with patch.object(Path, "replace", fail_index), self.assertRaises(PermissionError):
+            build_dataset([other], self.output, append=True)
+        self.assertEqual(original, {p: p.read_bytes() for p in self.output.rglob("*") if p.is_file()})
+        self.assertEqual(verify_dataset(self.output)["captures"], 1)

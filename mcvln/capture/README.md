@@ -14,7 +14,7 @@
 | `models.py` | 同步观测 `Observation` 和实际位姿 `Pose`。 |
 | `backend.py` | MineStudio 1.1.6 世界加载、初始化和实际环境交互。 |
 | `follower.py` | 根据实际位姿顺序跟随路线，并保留原始路线索引。 |
-| `recorder.py` | 流式写 PNG、状态、动作和 采集元信息及对齐结果。 |
+| `recorder.py` | 流式写 PNG、状态、动作、采集元信息及对齐结果。 |
 | `runner.py` | 关联路线与指令，组织整批采集。 |
 | `__init__.py`、`__main__.py` | Python 统一接口和命令行入口。 |
 
@@ -28,40 +28,41 @@
 | `map_dir/routes/routes.json` | 完整路线；必须包含 `route_id` 和非空 `path_world`。 |
 | `map_dir/instructions/instructions.json` | 前面 instruction 模块的嵌套输出。 |
 | `map_dir/manifest.json`、`walkable_map.json`、`voxels.npz` | 世界与路线验收所需的地图数据，均在地图目录下。 |
-| `map_dir/dataset/` | 默认数据集输出目录。 |
+| `dataset/` | 仓库根目录下的正式数据集，与 `mcvln/` 并列。 |
 
-`map_dir` 相对当前工作目录解析；其他显式相对路径相对 `map_dir` 解析。配置内保存绝对路径。路线坐标直接使用 `[x,y,z]` 的 `path_world`，不再次转换网格坐标，也不增加眼高或格心偏移。
+`--map-dir` 和显式 `--output-dir` 的相对路径以当前工作目录为基准。其余输入路径相对 `map_dir` 解析。配置内保存绝对路径。路线坐标直接使用 `[x,y,z]` 的 `path_world`，不再次转换网格坐标，也不增加眼高或格心偏移。
 
 路线输入支持数组、带 `routes` 字段的封装以及单条路线字典。`world_id` 优先取路线，其次封装，最后取地图目录名。输入 instruction 使用现有 `schema_version=1` 的 `routes[].events` 与 `routes[].instructions` 格式；按 `(world_id, route_id)` 关联，使用 `--variant-id` 选取一份英文指令。
 
 ## 3. 第一次运行
 
-激活已有的 `mcvln` 环境，从项目根目录执行；替换地图目录和真实路线 ID：
+激活 `mcvln` 环境，在仓库根目录运行。下面从暂存地图 `map_42` 采集一条路线。
 
 ```bash
-MINESTUDIO_GPU_RENDER=1 xvfb-run -a python -m mcvln.capture --map-dir output/maps/demo --route-id route_000001 --output-dir capture_try_01
+MINESTUDIO_GPU_RENDER=1 xvfb-run -a python -m mcvln.capture --map-dir dataset/.staging/maps/map_42 --route-id route_000001
 ```
 
 外层 `xvfb-run -a` 为无头服务器创建虚拟显示，`MINESTUDIO_GPU_RENDER=1` 让 MineStudio 使用已经配置的 VirtualGL/EGL GPU 渲染路径。此命令复用已安装的 Xvfb、xauth 和 VirtualGL，不安装系统组件。
 
-运行后，在该地图目录中的 `capture_try_01/index.jsonl` 和 `capture_try_01/captures/capture_000001/` 查看结果。确认单路线可以运行后，在新的输出目录采集全部路线：
+首次采集成功后，在 `dataset/index.jsonl` 和 `dataset/captures/capture_000001/` 查看结果。对已有数据集增加第二条路线时，显式传入 `--append`。
 
 ```bash
-MINESTUDIO_GPU_RENDER=1 xvfb-run -a python -m mcvln.capture --map-dir output/maps/demo --output-dir capture_run_01 --json-stdout
+MINESTUDIO_GPU_RENDER=1 xvfb-run -a python -m mcvln.capture --map-dir dataset/.staging/maps/map_42 --route-id route_000002 --append --json-stdout
 ```
 
 成功回执包含 `num_routes`、`num_completed`、关联的 `num_instructions`、`index_path` 和 `output_dir`。使用 `--json-stdout` 时，采集期间的标准输出日志重定向到 stderr，stdout 留给 JSON 回执。运行失败返回非零状态。
 
-`--output-dir` 必须指向尚未创建的目录。再次采集时请更换目录，原有数据会保留。
+首次采集时，`dataset/` 内可以已有 `.staging/`。已有正式数据时，默认拒绝覆盖。若需独立批次，传入 `--output-dir dataset/.staging/batches/run_01` 指定新目录。省略 `--route-id` 会采集该地图的全部路线。
 
 ## 4. Python 调用
+
+以下示例用于首次采集。向已有数据集追加时，在 `CaptureConfig.from_map_dir` 中传入 `append=True`。
 
 ```python
 from mcvln.capture import CaptureConfig, capture_routes
 
 config = CaptureConfig.from_map_dir(
-    "output/maps/demo",
-    output_dir="capture_try_01",
+    "dataset/.staging/maps/map_42",
     route_ids=["route_000001"],
     render_width=640,
     render_height=360,
@@ -132,7 +133,8 @@ print(result.num_completed, result.num_instructions, result.index_path)
 | 参数 | 默认值 |
 | --- | --- |
 | `--world-dir` / `--routes-path` / `--instructions-path` | 对应默认输入路径。 |
-| `--output-dir` | `dataset`，相对路径以地图目录为基准。 |
+| `--output-dir` | 仓库根目录下的 `dataset/`，显式相对路径以当前工作目录为基准。 |
+| `--append` | 默认关闭。显式启用后向已有数据集追加采集，保留原有编号和数据划分。 |
 | `--variant-id` | 0，选择对应编号的英文指令。 |
 | `--route-id` | 省略时全部路线，可重复指定多个 ID。 |
 | `--render-width` / `--render-height` | 640 / 360。 |

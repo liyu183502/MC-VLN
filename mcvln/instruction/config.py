@@ -89,7 +89,7 @@ class InstructionConfig:
         示例::
 
             config = InstructionConfig.from_map_dir(
-                "output/maps/demo",
+                "dataset/.staging/maps/map_42",
                 num_variants=3,
                 seed=42,
             )

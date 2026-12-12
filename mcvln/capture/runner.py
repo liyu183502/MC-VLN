@@ -9,7 +9,7 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Any, Dict, List, Mapping, Optional, Tuple
 
-from ..dataset.writer import DatasetWriter, align
+from ..dataset.writer import stage_dataset, align
 from .config import CaptureConfig
 from .follower import RouteFollower
 from .recorder import EpisodeRecorder
@@ -82,8 +82,6 @@ def capture_from_data(
     """Record one map. Only a fully validated batch gets an index.jsonl."""
     settings = config.to_dict()
     output_dir = Path(config.output_dir)
-    if output_dir.exists():
-        raise FileExistsError("Choose a new dataset directory: " + str(output_dir))
     if output_dir.is_relative_to(Path(config.world_dir)):
         raise ValueError("Dataset must not be inside the world save")
     records, default_world = _routes(routes, Path(config.map_dir).name)
@@ -113,7 +111,11 @@ def capture_from_data(
 
     if not tasks:
         raise ValueError("No routes selected")
-    writer = DatasetWriter(output_dir)
+    with stage_dataset(output_dir, append=config.append) as writer:
+        return _record_batch(tasks, config, backend, writer, settings, output_dir)
+
+
+def _record_batch(tasks, config, backend, writer, settings, output_dir):
     world = writer.world(Path(config.map_dir), Path(config.world_dir))
     result = CaptureResult(output_dir, settings, [])
     owned_backend = backend is None

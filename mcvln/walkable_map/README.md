@@ -137,7 +137,7 @@ from mcvln.walkable_map.config import WalkableConfig
 from mcvln.walkable_map.builder import generate_walkable_map
 
 config = WalkableConfig(
-    map_dir="output/maps/demo"
+    map_dir="dataset/.staging/maps/map_42"
 )
 
 data = generate_walkable_map(config)
@@ -148,7 +148,7 @@ print("Output:", config.output_path)
 
 ## 7. 模块接口关系
 
-| 模块 | 输入 | 默认输出（同一地图目录） |
+| 模块 | 输入 | 默认输出（采集前均相对地图目录） |
 | --- | --- | --- |
 | `world_generation` | 模板库、生成参数 | `world/`、`voxels.npz`、`manifest.json` |
 | `walkable_map` | `voxels.npz`、`manifest.json` | `walkable_map.json` |

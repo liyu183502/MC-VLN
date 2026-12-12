@@ -3,7 +3,7 @@
 常用入口::
 
     config = InstructionConfig.from_map_dir(
-        "output/maps/demo",
+        "dataset/.staging/maps/map_42",
         seed=42, num_variants=3,
     )
     result = generate_instructions(config)

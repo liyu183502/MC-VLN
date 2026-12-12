@@ -7,6 +7,8 @@ from os import PathLike
 from pathlib import Path
 from typing import Any, Dict, List, Optional, Union
 
+from ..dataset.paths import dataset_path
+
 
 PathInput = Union[str, PathLike[str]]
 
@@ -20,7 +22,7 @@ def _resolve(value: Optional[PathInput], base: Path, default: str) -> Path:
 class CaptureConfig:
     """一批地图路线的采集参数。
 
-    map_dir 相对当前工作目录；其余显式相对路径相对 map_dir。
+    map_dir 和显式 output_dir 相对当前工作目录，其余输入路径相对 map_dir。
     初始俯仰角为水平视角，控制角度均以度计。世界坐标直接使用
     path_world，不自动增加格心或眼高偏移。seed 只用于采集环境初始化。
     """
@@ -47,6 +49,7 @@ class CaptureConfig:
     route_ids: Optional[List[str]] = None
     backend_factory: Optional[str] = None
     variant_id: int = 0
+    append: bool = False
 
     def __post_init__(self) -> None:
         base = Path(self.map_dir).expanduser().resolve()
@@ -54,7 +57,7 @@ class CaptureConfig:
         self.world_dir = _resolve(self.world_dir, base, "world")
         self.routes_path = _resolve(self.routes_path, base, "routes/routes.json")
         self.instructions_path = _resolve(self.instructions_path, base, "instructions/instructions.json")
-        self.output_dir = _resolve(self.output_dir, base, "dataset")
+        self.output_dir = dataset_path(self.output_dir)
         for name in ("render_width", "render_height", "max_steps", "max_steps_without_progress"):
             if getattr(self, name) <= 0:
                 raise ValueError(name + " must be positive.")

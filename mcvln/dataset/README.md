@@ -1,6 +1,6 @@
 # MC-VLN 数据集
 
-同一世界只保存一份，路线引用世界，多次执行同一条路线时各自保存一份采集。训练时从 `index.jsonl` 读取样本。每行用 `episode_id` 标识样本，以 `world_id`、`route_id`、`instruction_id` 和 `capture_id` 关联各文件。没有独立的 episode 目录或打包导出选项。
+正式数据集位于仓库根目录的 `dataset/`，与 `mcvln/` 并列。同一世界只保存一份，路线引用世界，多次执行同一条路线时各自保存一份采集。训练时从 `index.jsonl` 读取样本。每行用 `episode_id` 标识样本，以 `world_id`、`route_id`、`instruction_id` 和 `capture_id` 关联各文件。没有独立的 episode 目录或打包导出选项。
 
 ```text
 dataset/
@@ -29,35 +29,47 @@ dataset/
     └── test.json
 ```
 
+`dataset/.staging/maps/<地图名>/` 保存采集前的地图、候选路线和指令。暂存文件不会自动写入训练索引。
+
 编号在每个数据集内从 1 开始分配。原始世界、路线和指令编号在 `capture.json` 的 `source` 中。请按索引关联，避免根据编号相同推断关系。数据集整体移动后仍可读取。
 
-## 生成和导入
+## 首次采集
 
-在仓库根目录运行。源地图目录应包含存档、地图清单、体素和可通行地图。实时采集还需要已生成的路线与指令，以及已配置好的 MineStudio 环境。以下命令在地图目录下创建 `dataset/`，省略 `--route-id` 可采集该地图的全部路线。
+在仓库根目录运行。源地图目录应包含存档、地图清单、体素和可通行地图。实时采集还需要已生成的路线与指令，以及已配置好的 MineStudio 环境。默认写入仓库根目录的 `dataset/`，允许已有 `.staging/`。省略 `--route-id` 会采集该地图的全部路线。
 
 ```bash
-MINESTUDIO_GPU_RENDER=1 xvfb-run -a python -m mcvln.capture --map-dir output/maps/grid_42 --route-id route_000006 --variant-id 0
-python -m mcvln.dataset verify output/maps/grid_42/dataset
+MINESTUDIO_GPU_RENDER=1 xvfb-run -a python -m mcvln.capture --map-dir dataset/.staging/maps/map_42 --route-id route_000006 --variant-id 0
+python -m mcvln.dataset verify
 ```
 
 每条路线保存一份英文指令，`--variant-id` 默认选 0。每两个相邻特征点对应一句。句子的帧和动作区间左闭右开，转向期间保持当前句，开始下一段前进时切换。实际动作数比帧数少 1。
 
-已有旧版采集批次时可以直接导入，源文件保持原样。以下命令从 `output/maps/grid_42/capture/index.json` 读取已完成的批次。
+## 增量采集与旧批次导入
+
+已有正式数据时，默认拒绝覆盖。继续采集可显式加 `--append`。重复执行同一路线时，沿用原有世界、路线、指令编号和数据划分，每次采集都分配独立编号。新路线默认加入 `train`，若会导致跨集合泄漏则拒绝追加。
 
 ```bash
-python -m mcvln.dataset build --map-dir output/maps/grid_42 --output-dir output/dataset
-python -m mcvln.dataset verify output/dataset
+MINESTUDIO_GPU_RENDER=1 xvfb-run -a python -m mcvln.capture --map-dir dataset/.staging/maps/map_42 --route-id route_000007 --append
 ```
 
-可重复指定 `--map-dir` 来合并多个旧批次。采集保存在其他位置时，按顺序为每个地图指定一个 `--capture-dir`。同一世界的同一路线有多次采集时，参考路线和英文指令必须一致。导入命令的相对路径以当前工作目录为基准。导入和实时采集均要求输出目录尚未创建。
+旧版采集批次可通过 `build` 导入。以下示例假设 `dataset/.staging/maps/map_42/capture/index.json` 存在且其中的采集已完成。首次导入时省略 `--append`。
+
+```bash
+python -m mcvln.dataset build --map-dir dataset/.staging/maps/map_42 --append
+python -m mcvln.dataset verify
+```
+
+可重复指定 `--map-dir` 来合并多个旧批次。采集保存在其他位置时，按顺序为每个地图指定一个 `--capture-dir`。同一世界的同一路线有多次采集时，参考路线和英文指令必须一致。Python 调用 `build_dataset` 时用 `append=True` 追加。
+
+采集、导入、合并都可用 `--output-dir` 指定其他数据集。显式输出路径相对当前工作目录解析。
 
 ## 合并新批次
 
-每次实时采集使用独立输出目录。采集多张地图或重复执行某条路线后，可把多个已验收的新批次合并到一个新目录。合并时统一分配编号，复用相同世界和参考路线，保留每份采集、原始编号和已有数据划分。如果合并会引起路线或世界跨集合泄漏，命令会报错，原批次保持不变。
+如果已用 `--output-dir` 分别保存多批采集，可以用 `merge` 合并。以下示例将两个独立批次写入尚无正式数据的仓库根目录 `dataset/`。目标已有数据时请用 `--output-dir` 指定新目录。`merge` 不支持 `--append`。合并时统一分配编号，复用相同世界和参考路线，保留每份采集、原始编号和已有数据划分。如果合并会引起路线或世界跨集合泄漏，命令会报错，原批次保持不变。
 
 ```bash
-python -m mcvln.dataset merge output/maps/grid_42/dataset output/maps/grid_43/dataset --output-dir output/combined
-python -m mcvln.dataset verify output/combined
+python -m mcvln.dataset merge dataset/.staging/batches/run_01 dataset/.staging/batches/run_02
+python -m mcvln.dataset verify
 ```
 
 ## 读取和验收
@@ -65,7 +77,7 @@ python -m mcvln.dataset verify output/combined
 ```python
 from mcvln.dataset import load_sample
 
-sample = load_sample("output/dataset", "episode_000001")
+sample = load_sample("dataset", "episode_000001")
 print(sample["instruction"]["text"])
 print(sample["route"]["path_world"][0])
 print(sample["capture_dir"] / "frames" / "000000.png")

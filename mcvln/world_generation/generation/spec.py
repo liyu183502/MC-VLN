@@ -17,7 +17,7 @@ TOPOLOGIES = ("plaza_hub", "crossroads", "multi_cluster")
 
 @dataclass
 class WorldSpec:
-    output_dir: Path
+    output_dir: Path | None = None
     library: Path = DEFAULT_OUTPUT
     seed: int | None = 42
     topology: str = "plaza_hub"
@@ -33,7 +33,6 @@ class WorldSpec:
 
     def __post_init__(self):
         self.library = Path(self.library).resolve()
-        self.output_dir = Path(self.output_dir).absolute()
         if self.seed is None:
             self.seed = secrets.randbits(63)
         for key, low, high in (("seed", -(2**63), 2**63 - 1), ("building_count", 1, 60),
@@ -61,6 +60,12 @@ class WorldSpec:
                          "minecraft:seagrass", "minecraft:tall_seagrass", "minecraft:kelp", "minecraft:kelp_plant"}):
             raise ValueError(f"invalid road_block for a 1.16.5 road: {name}")
         self.road_block = format_block_state(name, props)
+        if self.output_dir is None:
+            # This standalone CLI runs from mcvln/world_generation without package imports.
+            root = Path(__file__).resolve().parents[3]
+            self.output_dir = root / "dataset" / ".staging" / "maps" / f"map_{self.seed}"
+        else:
+            self.output_dir = Path(self.output_dir).expanduser().absolute()
 
 
 def add_generate_args(parser):
@@ -84,6 +89,6 @@ def from_args(args):
         options["quota"] = json.loads(options["quota"])
     data.update(options)
     unknown = data.keys() - spec_fields
-    if unknown or not data.get("output_dir"):
-        raise ValueError(f"unknown spec fields: {sorted(unknown)}" if unknown else "output_dir is required")
+    if unknown:
+        raise ValueError(f"unknown spec fields: {sorted(unknown)}")
     return WorldSpec(**data)

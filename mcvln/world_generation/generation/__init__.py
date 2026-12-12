@@ -22,6 +22,11 @@ __all__ = ["WorldSpec", "generate_world", "verify_generated_map"]
 
 def _check_target(target, spec):
     resolved = target.resolve()
+    dataset = (Path(__file__).resolve().parents[3] / "dataset").resolve()
+    protected = (dataset / ".staging" / "legacy", *(dataset / n for n in ("worlds", "routes", "captures", "splits")))
+    if (resolved in (dataset, dataset / ".staging", dataset / ".staging" / "maps")
+            or (resolved / "index.jsonl").exists() or any(resolved.is_relative_to(p) for p in protected)):
+        raise ValueError(f"refusing to replace a dataset with a map: {target}")
     libraries = (spec.library, DEFAULT_OUTPUT.resolve())
     if (target.is_symlink() or Path.cwd().is_relative_to(resolved) or
             any(lib.is_relative_to(resolved) or resolved.is_relative_to(lib / "structures") for lib in libraries)):

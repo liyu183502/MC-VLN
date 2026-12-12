@@ -22,9 +22,10 @@ def _parser() -> argparse.ArgumentParser:
         ("world-dir", "Existing world directory; default: world/"),
         ("routes-path", "Routes JSON; default: routes/routes.json"),
         ("instructions-path", "Instruction JSON; default: instructions/instructions.json"),
-        ("output-dir", "New dataset root with worlds, routes, captures and index.jsonl; default: dataset/"),
     ):
         parser.add_argument("--" + flag, default=None, help=description + ". Relative paths resolve from map-dir.")
+    parser.add_argument("--output-dir", help="Dataset root, relative to the working directory. Defaults to the project's dataset/.")
+    parser.add_argument("--append", action="store_true", help="Add recordings to a verified dataset, keeping all earlier samples.")
     parser.add_argument("--seed", type=int, default=0)
     parser.add_argument("--variant-id", type=int, default=0, help="English instruction variant to store.")
     parser.add_argument("--render-width", type=int, default=640)

@@ -38,7 +38,7 @@ class RouteConfig:
     no_revisit_grid: bool = True
 
     # 输出目录
-    output_dir: str | Path = Path(__file__).resolve().parents[2] / "output" / "routes"
+    output_dir: str | Path | None = None
 
     @classmethod
     def from_map_dir(cls, map_dir: str | Path, **options):
@@ -56,7 +56,7 @@ class RouteConfig:
         """统一路径类型，并检查配置参数。"""
         self.map_path = Path(self.map_path)
         self.manifest_path = Path(self.manifest_path)
-        self.output_dir = Path(self.output_dir)
+        self.output_dir = self.manifest_path.parent / "routes" if self.output_dir is None else Path(self.output_dir)
 
         self._validate()
 
