@@ -30,11 +30,17 @@ def _select(options, variant):
 
 
 def align(raw, events, instruction):
-    """Keep point and event windows. Training labels switch on departure after the turn."""
+    """Switch on departure, except the return cue starts on arrival before turning."""
     require(raw and raw["route_complete"] and len(events) == len(raw["events"]),
             "Incomplete capture or events")
     out = dict(raw, events=[], sentences=[], instruction_id=instruction["instruction_id"],
                action_span_convention="half_open", sentence_boundary="departure_frame_at_shared_anchor")
+    turn = None
+    if instruction.get("task") == "return_to_start":
+        turn = instruction["turnaround_index"]
+        out.update(task="return_to_start", turnaround_index=turn,
+                   turnaround_frame=raw["route_points"][turn]["arrival_frame"],
+                   sentence_boundary="departure_except_arrival_at_turnaround")
     for e, timing in zip(events, raw["events"]):
         require(all(e[k] == timing[k] for k in ("event_id", "type", "path_span")), "Event mismatch")
         out["events"].append(dict(e, **timing))
@@ -42,7 +48,7 @@ def align(raw, events, instruction):
     for i, sentence in enumerate(instruction["sentences"]):
         point = raw["route_points"][sentence["path_span"][1]]
         stop = point["departure_frame"]
-        if stop is None:
+        if stop is None or sentence["path_span"][1] == turn:
             stop = point["arrival_frame"]
         if i == len(instruction["sentences"]) - 1:
             stop = count
@@ -64,6 +70,7 @@ class DatasetWriter:
             (self.root / name).mkdir()
         self.worlds = {}
         self.routes = {}
+        self.outbound = {}
         self.rows = []
         self.previous_count = 0
         self.previous_splits = {name: [] for name in SPLITS}
@@ -125,6 +132,7 @@ class DatasetWriter:
         label = dict(inst, world_id=wid, route_id=rid, instruction_id=iid)
         if new_route:
             checks.check_path(walk, path)
+            self.outbound[rid] = checks.outbound_key(path)
             dest.mkdir()
             _dump(dest / "route.json", path)
             _dump(dest / "instruction.json", label)
@@ -154,12 +162,13 @@ class DatasetWriter:
         if splits is None:
             splits = self.previous_splits
             assignments = {eid: name for name, ids in splits.items() for eid in ids}
-            routes = {r["route_id"]: assignments[r["episode_id"]] for r in self.rows[:self.previous_count]}
+            routes = {self.outbound[r["route_id"]]: assignments[r["episode_id"]]
+                      for r in self.rows[:self.previous_count]}
             for row in self.rows[self.previous_count:]:
-                splits[routes.get(row["route_id"], "train")].append(row["episode_id"])
+                splits[routes.get(self.outbound[row["route_id"]], "train")].append(row["episode_id"])
         for name in SPLITS:
             _dump(self.root / "splits" / (name + ".json"), splits[name])
-        checks._verify_splits(self.root, {r["episode_id"]: r for r in self.rows})
+        checks._verify_splits(self.root, {r["episode_id"]: r for r in self.rows}, self.outbound)
         with (self.root / "index.jsonl").open("x", encoding="utf-8", newline="\n") as f:
             for row in self.rows:
                 f.write(json.dumps(row, ensure_ascii=False) + "\n")

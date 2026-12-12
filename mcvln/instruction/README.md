@@ -5,6 +5,22 @@
 第一版按上游世界、路线和语义信息正确的前提工作，不重复执行通行性、可见性或回放核验。
 本模块直接读取 `manifest.json` 和路线数据，无需再次读取可通行地图、体素数组或 Minecraft 存档。
 
+## 原路返回任务
+
+普通单程任务保持不变。需要考查模型能否记住去程时，给原命令加 `--return-to-start`。
+
+```bash
+python -m mcvln.instruction --map-dir dataset/.staging/maps/map_42 --seed 42 --return-to-start
+```
+
+对应的 Python 参数是 `InstructionConfig(..., return_to_start=True)`。结果单独写入 `instructions/return_to_start.json`，保留普通的 `instructions/instructions.json` 和原始单程参考路线。此模式使用路线生成器提供的锚点和区间长度。
+
+去程仍按相邻特征点分句。最后一段引导到折返点，取消原先的停步要求。整个返程只给模型一句英文提示。
+
+> Turn around and retrace your steps to the starting point, then stop.
+
+例如去程 441 步、31 个区间，往返共 882 步、32 句。记录的 `task` 为 `return_to_start`，`turnaround_index` 是折返点的路径下标，`turnaround_anchor_id` 为原目标。折返点对应 WAYPOINT 事件，最后一句对应 RETURN_TO_START，覆盖闭区间 [441, 882]。评测时向模型提供所选版本的 `text` 和观测，参考坐标、事件及对齐信息仅用于采集或评测。
+
 ## 1. 放置位置与运行环境
 
 模块位于 `mcvln/instruction/`，仅使用 Python 标准库。以下命令从仓库根目录运行，沿用上游的 `mcvln` 环境。

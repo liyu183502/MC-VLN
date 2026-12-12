@@ -84,6 +84,10 @@ def _build_parser() -> argparse.ArgumentParser:
         help="Legacy routes without anchor intervals only. Anchored routes always use one sentence per edge.",
     )
     parser.add_argument(
+        "--return-to-start", action="store_true",
+        help="Add a single cue to retrace the outbound route. Write instructions/return_to_start.json.",
+    )
+    parser.add_argument(
         "--json-stdout", action="store_true",
         help="Print one JSON receipt with num_routes, num_instructions, seed and output_path.",
     )
@@ -103,6 +107,7 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
             seed=args.seed,
             num_variants=args.num_variants,
             combine_probability=args.combine_probability,
+            return_to_start=args.return_to_start,
         )
         result = generate_instructions(config)
         receipt = {

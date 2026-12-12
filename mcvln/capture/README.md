@@ -4,6 +4,18 @@
 
 内置后端针对 **MineStudio 1.1.6、mcprec-6.13、Python 3.10**。按已提供的 L40 环境设计，复用现有 Java 8、VirtualGL/EGL、NumPy 和 Pillow，不加载导航策略模型。
 
+## 原路返回采集
+
+先按[原路返回任务](../instruction/README.md)生成返程版指令，再给采集命令加同一开关。已有正式样本时，可显式增加 `--append`。
+
+```bash
+MINESTUDIO_GPU_RENDER=1 xvfb-run -a python -m mcvln.capture --map-dir dataset/.staging/maps/map_42 --route-id route_000006 --return-to-start
+```
+
+`CaptureConfig(..., return_to_start=True)` 默认读取 `instructions/return_to_start.json`。选错单程指令会报错。显式指定返程版指令文件时也会根据任务标记执行往返。一次回放中仅在起点初始化环境，控制器沿去程参考点前进，在原目标处掉头，沿相同路径倒序走回起点。回程的 RGB、动作和位姿由游戏重新采集。
+
+数据集保存完整往返路径。折返点只记录一次，最终目标与起点相同。`alignment.json` 的 `turnaround_frame` 是首次到达折返点的帧，最后一句从该帧开始覆盖全部掉头和返程动作。单程和对应往返样本保持在同一数据划分中。若设置了 `--max-steps`，应为往返两段和掉头预留足够的实际动作数。
+
 ## 1. 放置位置
 
 模块位于 `mcvln/capture/`。从仓库根目录运行命令，使用[指令生成模块](../instruction/README.md)和[路线生成模块](../route_generation/README.md)处理过的同一地图目录。

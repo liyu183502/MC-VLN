@@ -43,6 +43,7 @@ from urllib.parse import quote
 from .config import InstructionConfig
 from .events import build_scene_context, extract_events
 from .language import load_templates, render_variants
+from .return_to_start import add_return_cue
 
 
 __all__ = [
@@ -228,6 +229,11 @@ def generate_from_data(
              **variant.to_dict()}
             for variant in variants
         ]
+        if config.return_to_start:
+            try:
+                add_return_cue(route, record)
+            except (KeyError, ValueError, IndexError, TypeError) as error:
+                raise InstructionGenerationError(world_id, route_id, error) from error
         generated_routes.append(record)
 
     return GenerationResult(

@@ -58,6 +58,37 @@ def check_path(walk, route):
         if i:
             u,v = route["path_grid"][i-1]
             require(abs(x-u)+abs(z-v) == 1, f"Discontinuous route at {i}")
+    if route.get("task") == "return_to_start":
+        _check_return_path(route)
+
+
+def _check_return_path(route):
+    turn = route["turnaround_index"]
+    distances, ids = route["edge_distances"], route["anchor_ids"]
+    half = len(distances) // 2
+    require(type(turn) is int and turn > 0 and route["num_steps"] == 2 * turn
+            and half > 0 and len(distances) == 2 * half and len(ids) == 2 * half + 1
+            and all(type(d) is int and d > 0 for d in distances) and sum(distances[:half]) == turn,
+            "Invalid turnaround or outbound edge lengths")
+    require(route["path_grid"][turn] != route["path_grid"][0]
+            and ids[0] == route["start_anchor_id"] == route["goal_anchor_id"]
+            and ids[half] == route["turnaround_anchor_id"], "Invalid return endpoints")
+    for key in ("path_grid", "path_world", "anchor_ids", "edge_distances", "road_segment_ids"):
+        if key in route:
+            require(route[key] == route[key][::-1], f"Return does not retrace {key}")
+    anchors = route.get("anchors")
+    if isinstance(anchors, list):
+        require(anchors == anchors[::-1] and [a["anchor_id"] for a in anchors] == ids,
+                "Inconsistent return anchors")
+    if "road_segment_ids" in route:
+        require(len(route["road_segment_ids"]) == len(distances), "Inconsistent return road segments")
+
+
+def outbound_key(route):
+    """A forward-only route and its round trip must stay in the same split."""
+    end = route["turnaround_index"] if route.get("task") == "return_to_start" else route["num_steps"]
+    path = route["path_grid"][:end + 1]
+    return route["world_id"], hashlib.sha256(json.dumps(path).encode()).digest()
 
 
 def _rows(root):
@@ -95,12 +126,34 @@ def load_sample(root, episode_id):
 
 def _check_labels(route, inst, timing, n):
     events, sentences = timing["events"], inst["sentences"]
-    require(len(timing["sentences"]) == len(sentences) == len(route["edge_distances"])
-            == len(route["anchor_ids"])-1 > 0, "Expected one sentence per anchor interval")
+    distances = route["edge_distances"]
+    require(len(distances) == len(route["anchor_ids"])-1 > 0, "Inconsistent edge count")
+    turn = None
+    if route.get("task") == "return_to_start":
+        turn = route["turnaround_index"]
+        require(all(inst.get(k) == route[k] for k in ("task", "turnaround_index", "turnaround_anchor_id"))
+                and timing.get("task") == route["task"] and timing.get("turnaround_index") == turn
+                and timing.get("turnaround_frame") == timing["route_points"][turn]["arrival_frame"],
+                "Inconsistent turnaround metadata")
+        types = [e["type"] for e in events]
+        require(types[-2:] == ["WAYPOINT", "RETURN_TO_START"] and "ARRIVE" not in types
+                and types.count("WAYPOINT") == types.count("RETURN_TO_START") == 1
+                and events[-2]["path_span"] == [turn, turn] and events[-1]["path_span"] == [turn, 2*turn],
+                "Invalid turnaround or return event")
+        require(len(sentences) >= 2 and sentences[-2].get("group_id") == "WAYPOINT"
+                and sentences[-1].get("group_id") == "RETURN_TO_START"
+                and all(s.get("group_id") != "RETURN_TO_START" for s in sentences[:-1])
+                and sentences[-1]["event_span"] == [len(events)-1, len(events)],
+                "Expected a single instruction for the complete return")
+        distances = distances[:len(distances)//2] + [turn]
+    else:
+        require(inst.get("task") != "return_to_start" and all(e["type"] != "RETURN_TO_START" for e in events),
+                "Return instruction on a one-way route")
+    require(len(timing["sentences"]) == len(sentences) == len(distances), "Wrong sentence count")
     require(inst["text"] == " ".join(s["text"] for s in sentences), "Instruction text mismatch")
     path = event = frame = 0
     for i, (s, label) in enumerate(zip(sentences, timing["sentences"])):
-        stop = path + route["edge_distances"][i]
+        stop = path + distances[i]
         a, b = s["event_span"]
         require(event == a < b <= len(events) and s["event_ids"] == [e["event_id"] for e in events[a:b]]
                 and s["path_span"] == [path, stop] and s["text"] == inst["text"][slice(*s["char_span"])],
@@ -108,7 +161,9 @@ def _check_labels(route, inst, timing, n):
         require(all(label[k] == s[k] for k in ("sentence_id", "event_ids", "event_span", "path_span")),
                 "Incorrect sentence in alignment")
         point = timing["route_points"][stop]
-        boundary = point["departure_frame"] if point["departure_frame"] is not None else point["arrival_frame"]
+        boundary = point["departure_frame"]
+        if stop == turn or boundary is None:
+            boundary = point["arrival_frame"]
         end = n if i == len(sentences)-1 else boundary
         require(frame < end and label["frame_span"] == [frame, end]
                 and label["action_span"] == [frame, min(n-1, end)], f"Gap or overlap at sentence {i}")
@@ -172,14 +227,14 @@ def verify_capture(root, row):
                 frames_sha256_tree=digest.hexdigest(), sha256=checksums)
 
 
-def _verify_splits(root, samples):
+def _verify_splits(root, samples, outbound):
     ids, worlds, routes = set(), {}, set()
     for split in SPLITS:
         group = read(root / "splits" / (split + ".json"))
         require(isinstance(group, list) and len(group) == len(set(group)) and set(group) <= samples.keys()
                 and ids.isdisjoint(group), "Unknown or repeated episode ID: " + split)
         ids.update(group)
-        used = {samples[e]["route_id"] for e in group}
+        used = {outbound[samples[e]["route_id"]] for e in group}
         require(routes.isdisjoint(used), "Captures of one route cross splits")
         routes.update(used)
         worlds[split] = {samples[e]["world_id"] for e in group}
@@ -192,6 +247,7 @@ def _verify_splits(root, samples):
 def verify_dataset(directory):
     root = Path(directory).resolve()
     worlds, samples, routes, instructions, captures = {}, {}, {}, {}, set()
+    outbound = {}
     for row in _rows(root):
         data = _load(root, row)
         eid, wid, rid, iid, cid = (row[k] for k in IDS)
@@ -203,10 +259,11 @@ def verify_dataset(directory):
         if wid not in worlds:
             worlds[wid] = verify_world(data["world_dir"], wid)
         check_path(worlds[wid], data["route"])
+        outbound[rid] = outbound_key(data["route"])
         report = verify_capture(root, row)
         require(read(data["capture_dir"] / "validation.json") == report, "Validation report mismatch")
     require(samples, "Empty dataset")
-    _verify_splits(root, samples)
+    _verify_splits(root, samples, outbound)
     for area, ids in (("worlds", worlds), ("routes", routes), ("captures", captures)):
         require({p.name for p in (root / area).iterdir()} == set(ids), "Unindexed entries in " + area)
     return dict(worlds=len(worlds), routes=len(routes), captures=len(captures), episodes=len(samples))

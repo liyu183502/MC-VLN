@@ -10,6 +10,7 @@ from pathlib import Path
 from typing import Any, Dict, List, Mapping, Optional, Tuple
 
 from ..dataset.writer import stage_dataset, align
+from ..instruction.return_to_start import TASK as RETURN_TASK, return_route
 from .config import CaptureConfig
 from .follower import RouteFollower
 from .recorder import EpisodeRecorder
@@ -107,7 +108,12 @@ def capture_from_data(
         if key in seen:
             raise ValueError(f"Repeated route: {key}")
         seen.add(key)
-        tasks.append((route, instruction_index[key], world_id, route_id))
+        record = instruction_index[key]
+        if record.get("task") == RETURN_TASK:
+            route = return_route(route, record)
+        elif config.return_to_start:
+            raise ValueError("Expected return-to-start instructions. Generate them with --return-to-start.")
+        tasks.append((route, record, world_id, route_id))
 
     if not tasks:
         raise ValueError("No routes selected")

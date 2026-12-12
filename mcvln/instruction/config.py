@@ -60,6 +60,7 @@ class InstructionConfig:
     seed: Optional[int] = None
     num_variants: int = 1
     combine_probability: float = 0.5
+    return_to_start: bool = False
 
     def __post_init__(self) -> None:
         map_dir = Path(self.map_dir).expanduser().resolve()
@@ -100,11 +101,11 @@ class InstructionConfig:
 
     @property
     def output_path(self) -> Path:
-        """完整输出文件路径，文件名固定为 instructions.json。"""
+        """往返指令单独保存，保留已有单程指令。"""
         output_dir = self.output_dir
         if output_dir is None:
             output_dir = Path(self.map_dir) / "instructions"
-        return Path(output_dir) / "instructions.json"
+        return Path(output_dir) / ("return_to_start.json" if self.return_to_start else "instructions.json")
 
     def to_dict(self) -> Dict[str, Any]:
         """返回可直接写入 JSON 的生效配置。
@@ -121,4 +122,5 @@ class InstructionConfig:
             "seed": self.seed,
             "num_variants": self.num_variants,
             "combine_probability": self.combine_probability,
+            **({"return_to_start": True} if self.return_to_start else {}),
         }
