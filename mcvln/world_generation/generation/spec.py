@@ -12,7 +12,8 @@ from .rotator import FORBIDDEN, format_block_state, parse_block_state
 
 STYLES = ("desert", "plains", "savanna", "snowy", "taiga")
 THEMES = ("single_style", "mixed_style", "frontier_abandoned", "landmark_expedition")
-TOPOLOGIES = ("plaza_hub", "crossroads", "multi_cluster")
+LEGACY_TOPOLOGIES = ("plaza_hub", "crossroads", "multi_cluster")
+TOPOLOGIES = (*LEGACY_TOPOLOGIES, "plaza_grid")
 
 
 @dataclass
@@ -20,7 +21,7 @@ class WorldSpec:
     output_dir: Path | None = None
     library: Path = DEFAULT_OUTPUT
     seed: int | None = 42
-    topology: str = "plaza_hub"
+    topology: str = "plaza_grid"
     theme: str = "single_style"
     style: str | None = "plains"
     building_count: int = 60

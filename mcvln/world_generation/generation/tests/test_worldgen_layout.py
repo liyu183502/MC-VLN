@@ -53,3 +53,39 @@ class LayoutTests(unittest.TestCase):
                             dx, dz = junction[0]-end[0], junction[2]-end[2]
                             facing = "east" if dx > 0 else "west" if dx < 0 else "south" if dz > 0 else "north"
                             self.assertEqual(facing, e["outdoor_facing"])
+
+    def test_plaza_grid_perimeter_and_connectivity(self):
+        for count in (1, 10, 11, 25, 26, 45, 46, 60):
+            with self.subTest(count=count):
+                buildings, roads, spawn = self.draw(seed=42, topology="plaza_grid", building_count=count)
+                self.assertEqual(sum(b["worldgen_tier"] != "prop" for b in buildings), count)
+                self.assertEqual(buildings[0]["subcategory"], "town_center")
+                network = {tuple(n["world_pos"]): set() for n in roads["nodes"]}
+                for s in roads["segments"]:
+                    a, b = map(tuple, s["centerline"])
+                    self.assertNotEqual(a, b)
+                    self.assertNotIn(b, network[a])
+                    network[a].add(b)
+                    network[b].add(a)
+                todo, seen = [tuple(spawn)], set()
+                while todo:
+                    pos = todo.pop()
+                    if pos not in seen:
+                        seen.add(pos)
+                        todo.extend(network[pos] - seen)
+                self.assertEqual(seen, set(network))
+                r = max(x for x, _, _ in network)
+                for b in buildings:
+                    box = b["footprint_xz"]
+                    self.assertTrue(min(box["min"]) > -r and max(box["max"]) < r)
+                for axis in (0, 2):
+                    for side in (-r, r):
+                        on_side = sorted(p for p in network if p[axis] == side)
+                        self.assertEqual(on_side[0][2-axis], -r)
+                        self.assertEqual(on_side[-1][2-axis], r)
+                        for a, b in zip(on_side, on_side[1:]):
+                            self.assertIn(b, network[a])
+
+    def test_plaza_grid_reproducible(self):
+        self.assertEqual(self.draw(seed=42, building_count=60),
+                         self.draw(seed=42, building_count=60, topology="plaza_grid"))
