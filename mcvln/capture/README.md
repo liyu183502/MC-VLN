@@ -1,6 +1,6 @@
 # MC-VLN Capture
 
-加载已有 Minecraft 世界，按 `path_world` 执行前进和转向，每步保存第一人称 RGB、实际位姿和实际动作。同一路线只回放一次，多个英文 instruction 版本共享采集结果。
+加载已有 Minecraft 世界，按 `path_world` 执行前进和转向，每步保存第一人称 RGB、实际位姿和实际动作。每条路线选择一份英文指令，采集结果写入[共享世界的数据集](../dataset/README.md)。
 
 内置后端针对 **MineStudio 1.1.6、mcprec-6.13、Python 3.10**。按已提供的 L40 环境设计，复用现有 Java 8、VirtualGL/EGL、NumPy 和 Pillow，不加载导航策略模型。
 
@@ -14,7 +14,7 @@
 | `models.py` | 同步观测 `Observation` 和实际位姿 `Pose`。 |
 | `backend.py` | MineStudio 1.1.6 世界加载、初始化和实际环境交互。 |
 | `follower.py` | 根据实际位姿顺序跟随路线，并保留原始路线索引。 |
-| `recorder.py` | 流式写 PNG、状态、动作和 episode 元信息。 |
+| `recorder.py` | 流式写 PNG、状态、动作和 采集元信息及对齐结果。 |
 | `runner.py` | 关联路线与指令，组织整批采集。 |
 | `__init__.py`、`__main__.py` | Python 统一接口和命令行入口。 |
 
@@ -27,11 +27,12 @@
 | `map_dir/world/` | Java 世界存档，含 `level.dat` 和 `region/`。 |
 | `map_dir/routes/routes.json` | 完整路线；必须包含 `route_id` 和非空 `path_world`。 |
 | `map_dir/instructions/instructions.json` | 前面 instruction 模块的嵌套输出。 |
-| `map_dir/capture/` | 默认采集输出目录。 |
+| `map_dir/manifest.json`、`walkable_map.json`、`voxels.npz` | 世界与路线验收所需的地图数据，均在地图目录下。 |
+| `map_dir/dataset/` | 默认数据集输出目录。 |
 
 `map_dir` 相对当前工作目录解析；其他显式相对路径相对 `map_dir` 解析。配置内保存绝对路径。路线坐标直接使用 `[x,y,z]` 的 `path_world`，不再次转换网格坐标，也不增加眼高或格心偏移。
 
-路线输入支持数组、带 `routes` 字段的封装以及单条路线字典。`world_id` 优先取路线，其次封装，最后取地图目录名。输入 instruction 使用现有 `schema_version=1` 的 `routes[].events` 与 `routes[].instructions` 格式；按 `(world_id, route_id)` 关联，保留所有语言版本。
+路线输入支持数组、带 `routes` 字段的封装以及单条路线字典。`world_id` 优先取路线，其次封装，最后取地图目录名。输入 instruction 使用现有 `schema_version=1` 的 `routes[].events` 与 `routes[].instructions` 格式；按 `(world_id, route_id)` 关联，使用 `--variant-id` 选取一份英文指令。
 
 ## 3. 第一次运行
 
@@ -43,7 +44,7 @@ MINESTUDIO_GPU_RENDER=1 xvfb-run -a python -m mcvln.capture --map-dir output/map
 
 外层 `xvfb-run -a` 为无头服务器创建虚拟显示，`MINESTUDIO_GPU_RENDER=1` 让 MineStudio 使用已经配置的 VirtualGL/EGL GPU 渲染路径。此命令复用已安装的 Xvfb、xauth 和 VirtualGL，不安装系统组件。
 
-运行后，在该地图目录中的 `capture_try_01/route_000001/` 查看结果。确认单路线可以运行后，在新的输出目录采集全部路线：
+运行后，在该地图目录中的 `capture_try_01/index.jsonl` 和 `capture_try_01/captures/capture_000001/` 查看结果。确认单路线可以运行后，在新的输出目录采集全部路线：
 
 ```bash
 MINESTUDIO_GPU_RENDER=1 xvfb-run -a python -m mcvln.capture --map-dir output/maps/demo --output-dir capture_run_01 --json-stdout
@@ -51,7 +52,7 @@ MINESTUDIO_GPU_RENDER=1 xvfb-run -a python -m mcvln.capture --map-dir output/map
 
 成功回执包含 `num_routes`、`num_completed`、关联的 `num_instructions`、`index_path` 和 `output_dir`。使用 `--json-stdout` 时，采集期间的标准输出日志重定向到 stderr，stdout 留给 JSON 回执。运行失败返回非零状态。
 
-已有 `index.json` 或路线输出目录不会被覆盖。再次采集请换一个 `--output-dir`；当前版本不自动续跑或删除旧数据。
+`--output-dir` 必须指向尚未创建的目录。再次采集时请更换目录，原有数据会保留。
 
 ## 4. Python 调用
 
@@ -118,35 +119,21 @@ print(result.num_completed, result.num_instructions, result.index_path)
 
 ## 8. 输出内容
 
-批次根目录保存 `index.json`。每条路线保存以下文件：
+`worlds/` 保存共享世界，`routes/` 保存参考路径和英文指令，`captures/` 保存实际执行结果。采集时逐帧写入 PNG、`states.jsonl` 和 `actions.jsonl`，结束后写入 `capture.json` 和 `alignment.json`。每条采集验收通过后写入 `validation.json`。整个批次完成后生成 `index.jsonl` 与 `splits/`。
 
-| 文件 | 内容 |
-| --- | --- |
-| `frames/000000.png` 等 | 原始 RGB，按观测编号保存。 |
-| `states.jsonl` | frame_id、image_path、实际 pose、sim_step、game_tick、终止标记、路线进度。 |
-| `actions.jsonl` | step_id、from_frame_id、to_frame_id、实际 action、repeat。 |
-| `episode.json` | 状态、计数、配置、后端来源、原路线、全部指令版本、事件与帧对应关系。 |
-
-图像和 JSONL 逐步写入并 flush，不在内存里堆积整条路线。每步发送前会补齐完整 no-op 控件，避免上一动作的按键被误保留。
-
-`episode.json` 的 `status` 为 `completed` 时表示本次控制器运行到路线末端并完成记录；捕获到的运行错误为 `aborted`。这不代表额外执行过场景可见性、通行性或语义验收。强制终止进程时，可能只留下已写出的帧与 JSONL，不能保证当前 episode 与批次索引已完成更新。
+新编号在本数据集内唯一。原始路线编号保存在 `capture.json` 的 `source.route_id`。失败可能留下部分采集文件，训练时请使用已验证的数据集索引。详见[目录、迁移与验证](../dataset/README.md)。
 
 ## 9. 指令与帧对齐
 
-每份 episode 保存该路线的全部 `instruction_id` 及完整语言记录。同一路线的不同英文版本共享图像、动作和位姿。
-
-原始 `path_span` 是包含两端的路线点区间；输出 `frame_span` 是半开区间 `[start,end)`。跟随器记录每个原始点的到达帧与开始下一段前进的帧，路口转向过程会落入该点的帧区间。
-
-未到达的事件使用 `frame_span=null`，已观察部分放在 `observed_frame_span`。采集失败或图像写入失败时，区间不会指向未保存的帧。帧、环境步和路线点分别编号。
-
-没有伪造 Minecraft STOP 按键；到达终点后保留最后观测并结束 episode，后续训练可以根据终止位置构造模型自己的停止标签。
+`alignment.json` 包含路线点、事件和句子。原始 `path_span` 包含两端，`frame_span` 与 `action_span` 为左闭右开区间。相邻句子共享特征点时，在该点转向完成并开始下一段前进时切换句子。最后一帧保留终点观测，没有额外的 STOP 动作。
 
 ## 10. 常用参数
 
 | 参数 | 默认值 |
 | --- | --- |
 | `--world-dir` / `--routes-path` / `--instructions-path` | 对应默认输入路径。 |
-| `--output-dir` | `capture`。 |
+| `--output-dir` | `dataset`，相对路径以地图目录为基准。 |
+| `--variant-id` | 0，选择对应编号的英文指令。 |
 | `--route-id` | 省略时全部路线，可重复指定多个 ID。 |
 | `--render-width` / `--render-height` | 640 / 360。 |
 | `--time-of-day` / `--weather` | 6000 / clear。 |

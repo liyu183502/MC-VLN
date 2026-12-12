@@ -1,0 +1,271 @@
+"""Tiny split-dataset fixtures. Only the Minecraft save decoder is stubbed."""
+
+import json
+from pathlib import Path
+import tempfile
+import unittest
+from unittest.mock import patch
+
+from PIL import Image
+
+from ..capture import CaptureConfig, Observation, Pose, RouteFollower, capture_from_data
+from . import build_dataset, load_sample, verify_dataset
+
+
+def read(path):
+    return json.loads(path.read_text(encoding="utf-8"))
+
+
+def write(path, data):
+    path.write_text(json.dumps(data), encoding="utf-8")
+
+
+def rows(path):
+    return [json.loads(line) for line in path.read_text(encoding="utf-8").splitlines()]
+
+
+class TinyBackend:
+    def describe(self):
+        return {"name": "fixture", "render_size": [8, 6], "world_source": "/old/world"}
+
+    def observe(self, action=None):
+        image = Image.new("RGB", (8, 6), (self.step_id, 20, 30))
+        pose = Pose(*self.path[self.step_id], -90, 0)
+        return Observation(image, pose, self.step_id, executed_action=action)
+
+    def reset_route(self, route, **kwargs):
+        self.path = route["path_world"]
+        self.step_id = 0
+        return self.observe()
+
+    def step(self, action):
+        self.step_id += 1
+        return self.observe(action)
+
+
+class DatasetTests(unittest.TestCase):
+    def setUp(self):
+        tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        self.root = Path(tmp.name)
+        self.output = self.root / "dataset"
+        self.map_dir = self.make_world("map_a", 42)
+        decoder = patch("mcvln.dataset.validation.verify_world",
+                        side_effect=lambda path, wid: read(Path(path) / "walkable_map.json"))
+        decoder.start()
+        self.addCleanup(decoder.stop)
+
+    def make_world(self, name, seed):
+        folder = self.root / name
+        (folder / "world/region").mkdir(parents=True)
+        (folder / "world/level.dat").write_bytes(str(seed).encode())
+        (folder / "world/region/r.0.0.mca").write_bytes(b"region")
+        (folder / "voxels.npz").write_bytes(b"fixture")
+        write(folder / "manifest.json", {
+            "seed": seed, "topology": "plaza_grid", "world": {"feet_y": 5},
+            "files": {"world_dir": "world", "voxels_path": "voxels.npz"},
+        })
+        write(folder / "walkable_map.json", {
+            "world_id": name, "origin": [0, 5, 0], "width": 3, "length": 2,
+            "grid": [[1, 1, 1], [1, 1, 1]],
+        })
+        return folder
+
+    @staticmethod
+    def example(folder, lane=0):
+        ids = dict(world_id=folder.name, route_id=f"r{lane}")
+        route = dict(ids, num_steps=2, anchor_ids=["a", "b", "c"], edge_distances=[1, 1],
+                     start_anchor_id="a", goal_anchor_id="c", road_segment_ids=["a-b", "b-c"],
+                     path_grid=[[i, lane] for i in range(3)], path_world=[[i, 5, lane] for i in range(3)])
+        events = [dict(event_id=str(i), type="FOLLOW", route_index=i, path_span=[i, i+1],
+                       metadata={"edge_index": i}) for i in range(2)]
+        sentences = [dict(sentence_id=str(i), event_ids=[str(i)], event_span=[i, i+1],
+                          path_span=[i, i+1], char_span=[4*i, 4*i+3], text="Go.") for i in range(2)]
+        inst = dict(ids, language="en", variant_id=0, instruction_id=f"{folder.name}/r{lane}/v000",
+                    text="Go. Go.", sentences=sentences)
+        return route, dict(ids, events=events, instructions=[inst])
+
+    def legacy_batch(self, folder, batch="capture", color=0):
+        """Model one completed pre-migration input, independent of the new writer."""
+        src = folder / batch
+        item = src / "r0"
+        (item / "frames").mkdir(parents=True)
+        config = CaptureConfig(folder, output_dir=src, render_width=8, render_height=6)
+        route, prompts = self.example(folder)
+        follower = RouteFollower(route["path_world"], config)
+        with (item / "states.jsonl").open("w", encoding="utf-8") as states, \
+                (item / "actions.jsonl").open("w", encoding="utf-8") as actions:
+            for i, point in enumerate(route["path_world"]):
+                pose = Pose(*point, -90, 0)
+                decision = follower.update(pose, i)
+                filename = f"frames/{i:06d}.png"
+                Image.new("RGB", (8, 6), (color, 0, i)).save(item / filename)
+                state = dict(frame_id=i, sim_step=i, image_path=filename, pose=pose.to_dict(), game_tick=None,
+                             terminated=False, truncated=False, progress=decision.to_dict())
+                print(json.dumps(state), file=states)
+                if not decision.done:
+                    transition = dict(step_id=i, from_frame_id=i, to_frame_id=i+1, repeat=1, action=decision.action)
+                    print(json.dumps(transition), file=actions)
+        summary = dict(world_id=folder.name, route_id="r0", status="completed", num_frames=3,
+                       num_actions=2, reason="route_finished",
+                       instruction_ids=[prompts["instructions"][0]["instruction_id"]])
+        write(item / "episode.json", dict(
+            summary, schema_version=1, capture_id=f"{folder.name}/r0", config=config.to_dict(),
+            route=route, instructions=prompts["instructions"], events=prompts["events"],
+            alignment=follower.alignment(prompts["events"], 3), backend=TinyBackend().describe(),
+            frames_dir="frames", states_path="states.jsonl", actions_path="actions.jsonl",
+            transition_convention="frame_t -- action_t --> frame_t+1",
+            time_convention={"unit": "environment_step", "ticks_per_step": None},
+            coordinate_convention={"position": "player_feet_xyz", "angles": "degrees",
+                                   "camera_order": ["pitch", "yaw"], "route_offset": [0, 0, 0]},
+        ))
+        write(src / "index.json", dict(schema_version=1, num_routes=1, num_completed=1, num_failed=0,
+                                      episodes=[dict(summary, episode_path="r0/episode.json")]))
+        return src
+
+    def test_capture_writes_shared_world_and_portable_samples(self):
+        routes, prompts = zip(*(self.example(self.map_dir, lane) for lane in (0, 1)))
+        config = CaptureConfig(self.map_dir, output_dir=self.output, render_width=8, render_height=6)
+        result = capture_from_data(routes, {"routes": prompts}, config, backend=TinyBackend())
+        self.assertEqual(result.index_path, self.output / "index.jsonl")
+        self.assertEqual(result.num_completed, 2)
+        self.assertEqual({p.name for p in self.output.iterdir()},
+                         {"worlds", "routes", "captures", "splits", "index.jsonl"})
+        self.assertFalse(list(self.output.rglob("episode.json")))
+        moved = self.output.rename(self.root / "moved")
+        verify_dataset(moved)
+        index = rows(moved / "index.jsonl")
+        self.assertEqual([r["episode_id"] for r in index], ["episode_000001", "episode_000002"])
+        self.assertEqual(len({r["world_id"] for r in index}), 1)
+        self.assertEqual(len({r["route_id"] for r in index}), 2)
+        self.assertEqual(len({r["capture_id"] for r in index}), 2)
+        sample = load_sample(moved, "episode_000001")
+        self.assertEqual(sample["index"], index[0])
+        self.assertEqual(sample["instruction"]["text"], "Go. Go.")
+        self.assertEqual(sample["route"]["path_world"], routes[0]["path_world"])
+        self.assertEqual([s["frame_span"] for s in sample["alignment"]["sentences"]], [[0, 1], [1, 3]])
+        self.assertEqual(sample["capture"]["num_frames"], 3)
+        self.assertEqual(sample["capture"]["num_actions"], 2)
+        self.assertTrue((sample["capture_dir"] / "frames/000002.png").is_file())
+        self.assertTrue((sample["world_dir"] / "save/level.dat").is_file())
+        self.assertEqual(read(sample["world_dir"] / "manifest.json")["files"]["world_dir"], "save")
+        self.assertEqual(read(self.map_dir / "manifest.json")["files"]["world_dir"], "world")
+
+    def test_same_local_route_id_in_two_worlds_and_repeated_recording(self):
+        other = self.make_world("map_b", 43)
+        batches = [self.legacy_batch(self.map_dir), self.legacy_batch(other),
+                   self.legacy_batch(self.map_dir, "another", color=128)]
+        build_dataset([self.map_dir, other, self.map_dir], self.output, capture_dirs=batches)
+        verify_dataset(self.output)
+        a, b, c = rows(self.output / "index.jsonl")
+        for field in ("world_id", "route_id", "instruction_id"):
+            self.assertNotEqual(a[field], b[field])
+            self.assertEqual(a[field], c[field])
+        self.assertNotEqual(a["capture_id"], c["capture_id"])
+        for key, count in (("worlds", 2), ("routes", 2), ("captures", 3)):
+            self.assertEqual(len(list((self.output / key).iterdir())), count)
+        for batch, entry in zip(batches, (a, b, c)):
+            source = batch / "r0/frames/000001.png"
+            dest = self.output / "captures" / entry["capture_id"] / "frames/000001.png"
+            self.assertEqual(dest.read_bytes(), source.read_bytes())
+
+    def test_incomplete_or_unsafe_input_not_published(self):
+        path = self.legacy_batch(self.map_dir) / "index.json"
+        source = read(path)
+        for patch_fields in ({"status": "aborted"}, {"episode_path": "../manifest.json"}):
+            with self.subTest(patch_fields=patch_fields):
+                write(path, dict(source, episodes=[dict(source["episodes"][0], **patch_fields)]))
+                with self.assertRaises((ValueError, OSError)):
+                    build_dataset([self.map_dir], self.output)
+                self.assertFalse((self.output / "index.jsonl").exists())
+
+    def test_refuses_overwrite_and_missing_variant(self):
+        self.legacy_batch(self.map_dir)
+        with self.assertRaises(ValueError):
+            build_dataset([self.map_dir], self.output, variant_id=99)
+        self.assertFalse((self.output / "index.jsonl").exists())
+        existing = self.root / "existing"
+        existing.mkdir()
+        write(existing / "index.jsonl", {"preserve": True})
+        with self.assertRaises(FileExistsError):
+            build_dataset([self.map_dir], existing)
+        self.assertTrue(read(existing / "index.jsonl")["preserve"])
+
+    def test_missing_frame_and_truncated_actions(self):
+        self.legacy_batch(self.map_dir)
+        build_dataset([self.map_dir], self.output)
+        verify_dataset(self.output)
+        folder = self.output / "captures/capture_000001"
+        path = folder / "actions.jsonl"
+        content = path.read_bytes()
+        path.write_bytes(content.splitlines(keepends=True)[0])
+        with self.assertRaises((ValueError, OSError)):
+            verify_dataset(self.output)
+        path.write_bytes(content)
+        (folder / "frames/000001.png").unlink()
+        with self.assertRaises((ValueError, OSError)):
+            verify_dataset(self.output)
+
+    def test_rejects_world_leakage_into_unseen_split(self):
+        routes, prompts = zip(*(self.example(self.map_dir, lane) for lane in (0, 1)))
+        config = CaptureConfig(self.map_dir, output_dir=self.output, render_width=8, render_height=6)
+        capture_from_data(routes, {"routes": prompts}, config, backend=TinyBackend())
+        a, b = rows(self.output / "index.jsonl")
+        write(self.output / "splits/train.json", [a["episode_id"]])
+        write(self.output / "splits/val_unseen.json", [b["episode_id"]])
+        with self.assertRaises(ValueError):
+            verify_dataset(self.output)
+
+    def live_batch(self, name, world, *, lane=0, seed=0, unseen=False):
+        output = self.root / name
+        route, prompts = self.example(world, lane)
+        config = CaptureConfig(world, output_dir=output, render_width=8, render_height=6, seed=seed)
+        capture_from_data([route], {"routes": [prompts]}, config, backend=TinyBackend())
+        if unseen:
+            write(output / "splits/train.json", [])
+            write(output / "splits/val_unseen.json", ["episode_000001"])
+        verify_dataset(output)
+        return output
+
+    def test_merge_reindexes_two_worlds_and_preserves_splits(self):
+        from . import merge_datasets
+
+        a = self.live_batch("a", self.map_dir)
+        b = self.live_batch("b", self.make_world("map_b", 43), unseen=True)
+        self.assertEqual(rows(a / "index.jsonl"), rows(b / "index.jsonl"))
+        merged = merge_datasets([a, b], self.output)
+        self.assertEqual(merged, rows(self.output / "index.jsonl"))
+        for key in ("episode_id", "world_id", "route_id", "instruction_id", "capture_id"):
+            self.assertNotEqual(merged[0][key], merged[1][key])
+        self.assertEqual(read(self.output / "splits/train.json"), [merged[0]["episode_id"]])
+        self.assertEqual(read(self.output / "splits/val_unseen.json"), [merged[1]["episode_id"]])
+        verify_dataset(self.output)
+        with self.assertRaises(FileExistsError):
+            merge_datasets([b, a], self.output)
+        self.assertEqual(merged, rows(self.output / "index.jsonl"))
+
+    def test_merge_repeat_route_keeps_original_source_and_distinct_captures(self):
+        from . import merge_datasets
+
+        batches = [self.live_batch(f"batch_{s}", self.map_dir, seed=s) for s in (11, 20)]
+        first, second = merge_datasets(batches, self.output)
+        self.assertEqual(first["route_id"], second["route_id"])
+        self.assertNotEqual(first["capture_id"], second["capture_id"])
+        self.assertEqual(verify_dataset(self.output), dict(worlds=1, routes=1, captures=2, episodes=2))
+        for row, seed in ((first, 11), (second, 20)):
+            capture = load_sample(self.output, row["episode_id"])["capture"]
+            self.assertEqual(capture["config"]["seed"], seed)
+            self.assertEqual(capture["source"]["world_id"], "map_a")
+            self.assertEqual(capture["source"]["route_id"], "r0")
+            self.assertEqual(capture["source"]["instruction_id"], "map_a/r0/v000")
+
+    def test_merge_rejects_shared_world_leaking_into_unseen(self):
+        from . import merge_datasets
+
+        train = self.live_batch("seen", self.map_dir)
+        unseen = self.live_batch("unseen", self.map_dir, lane=1, unseen=True)
+        with self.assertRaises(ValueError):
+            merge_datasets([train, unseen], self.output)
+        self.assertFalse((self.output / "index.jsonl").exists())
+        verify_dataset(train)
+        verify_dataset(unseen)

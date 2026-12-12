@@ -1,17 +1,15 @@
-"""按原路线顺序组织采集，同一轨迹供多个英文版本共同引用。"""
+"""Stream real route recordings into a shared, indexed dataset."""
 
 from __future__ import annotations
 
 import json
-import os
 import sys
 from copy import deepcopy
 from dataclasses import dataclass
 from pathlib import Path
-from tempfile import NamedTemporaryFile
 from typing import Any, Dict, List, Mapping, Optional, Tuple
-from urllib.parse import quote
 
+from ..dataset.writer import DatasetWriter, align
 from .config import CaptureConfig
 from .follower import RouteFollower
 from .recorder import EpisodeRecorder
@@ -46,7 +44,7 @@ class CaptureResult:
 
     @property
     def index_path(self) -> Path:
-        return self.output_dir / "index.json"
+        return self.output_dir / "index.jsonl"
 
     def to_dict(self) -> Dict[str, Any]:
         return {
@@ -56,24 +54,6 @@ class CaptureResult:
             "num_instructions": self.num_instructions,
             "episodes": deepcopy(self.episodes),
         }
-
-
-def _save_index(result: CaptureResult) -> None:
-    payload = json.dumps(result.to_dict(), ensure_ascii=False, indent=2, allow_nan=False) + "\n"
-    result.output_dir.mkdir(parents=True, exist_ok=True)
-    temporary = None
-    try:
-        with NamedTemporaryFile("w", encoding="utf-8", dir=str(result.output_dir),
-                                prefix=".index.", suffix=".tmp", delete=False) as stream:
-            temporary = Path(stream.name)
-            stream.write(payload)
-        os.replace(str(temporary), str(result.index_path))
-    finally:
-        if temporary is not None:
-            try:
-                temporary.unlink()
-            except FileNotFoundError:
-                pass
 
 
 def _routes(data: Any, default_world: str) -> Tuple[List[Dict[str, Any]], str]:
@@ -96,25 +76,16 @@ def _world_id(route: Mapping[str, Any], fallback: str) -> str:
     return str(route["world_id"]) if route.get("world_id") is not None else fallback
 
 
-def _directory_name(route_id: str) -> str:
-    encoded = quote(route_id, safe="")
-    return encoded if encoded not in ("", ".", "..") else "route_" + route_id.encode("utf-8").hex()
-
-
 def capture_from_data(
     routes: Any, instructions: Mapping[str, Any], config: CaptureConfig, *, backend: Any = None,
 ) -> CaptureResult:
-    """读取已在内存中的路线和 instruction 结果，执行采集并写出结果。
-
-    instructions 使用 instruction/generator.py 的 schema_version=1 嵌套格式。
-    backend 省略时创建真实 MineStudio 后端，并由本函数负责关闭；传入后端
-    时由调用方管理其生命周期。已存在的 index.json 或路线目录不覆盖。
-    单条运行异常会保留已写数据和失败原因，然后停止批次并抛出 CaptureError。
-    """
+    """Record one map. Only a fully validated batch gets an index.jsonl."""
     settings = config.to_dict()
     output_dir = Path(config.output_dir)
-    if (output_dir / "index.json").exists():
-        raise FileExistsError("Capture output already exists; choose a new output_dir: " + str(output_dir))
+    if output_dir.exists():
+        raise FileExistsError("Choose a new dataset directory: " + str(output_dir))
+    if output_dir.is_relative_to(Path(config.world_dir)):
+        raise ValueError("Dataset must not be inside the world save")
     records, default_world = _routes(routes, Path(config.map_dir).name)
     if config.route_ids is not None:
         requested = set(config.route_ids)
@@ -128,56 +99,48 @@ def capture_from_data(
         for route in instructions["routes"]
     }
     tasks = []
-    directories = set()
+    seen = set()
     for route in records:
         route_id = str(route["route_id"])
         world_id = _world_id(route, default_world)
         key = world_id, route_id
         if key not in instruction_index:
             raise KeyError("No instruction record for {}/{}".format(*key))
-        directory = output_dir / _directory_name(route_id)
-        if directory in directories or directory.exists():
-            raise FileExistsError("Capture route directory already exists or is repeated: " + str(directory))
-        directories.add(directory)
-        tasks.append((route, instruction_index[key], world_id, route_id, directory))
+        if key in seen:
+            raise ValueError(f"Repeated route: {key}")
+        seen.add(key)
+        tasks.append((route, instruction_index[key], world_id, route_id))
 
+    if not tasks:
+        raise ValueError("No routes selected")
+    writer = DatasetWriter(output_dir)
+    world = writer.world(Path(config.map_dir), Path(config.world_dir))
     result = CaptureResult(output_dir, settings, [])
     owned_backend = backend is None
-    if not tasks:
-        _save_index(result)
-        return result
     if backend is None:
         from .backend import create_backend
         backend = create_backend(config)
 
     try:
-        for route, instruction_record, world_id, route_id, directory in tasks:
+        for route, instruction_record, world_id, route_id in tasks:
             recorder = None
             follower = None
             route_error = None
-            instruction_ids = [item["instruction_id"] for item in instruction_record["instructions"]]
-            summary: Dict[str, Any] = {
-                "world_id": world_id, "route_id": route_id,
-                "episode_path": directory.relative_to(output_dir).as_posix() + "/episode.json",
-                "instruction_ids": instruction_ids,
-            }
             try:
+                directory, row, metadata, instruction = writer.prepare(
+                    world, route, instruction_record["instructions"], settings, backend.describe(),
+                    config.variant_id,
+                )
+                events = instruction_record.get("events", [])
                 follower = RouteFollower(route["path_world"], config)
                 observation = backend.reset_route(
                     route, initial_yaw=follower.initial_yaw, initial_pitch=config.initial_pitch,
                 )
-                metadata = {
-                    "capture_id": quote(world_id, safe="") + "/" + quote(route_id, safe=""),
-                    "world_id": world_id, "route_id": route_id,
-                    "config": settings, "backend": backend.describe(),
-                    "route": deepcopy(route),
-                    "instruction_ids": instruction_ids,
-                    "instructions": deepcopy(instruction_record["instructions"]),
-                    "events": deepcopy(instruction_record.get("events", [])),
-                    "time_convention": {"unit": "environment_step", "ticks_per_step": None},
-                    "coordinate_convention": {"position": "player_feet_xyz", "angles": "degrees",
-                                              "camera_order": ["pitch", "yaw"], "route_offset": [0, 0, 0]},
-                }
+                metadata.update(
+                    time_convention={"unit": "environment_step", "ticks_per_step": None},
+                    coordinate_convention={"position": "player_feet_xyz", "angles": "degrees",
+                                           "camera_order": ["pitch", "yaw"], "route_offset": [0, 0, 0]},
+                )
                 recorder = EpisodeRecorder(directory, metadata)
                 decision = follower.update(observation.pose, 0)
                 recorder.start(observation, decision.to_dict())
@@ -206,12 +169,14 @@ def capture_from_data(
                         best_target, best_distance = decision.target_index, decision.distance_to_target
                         progress_step = recorder.num_actions
 
-                recorder.finish(
-                    status="completed", reason="route_finished",
-                    alignment=follower.alignment(instruction_record.get("events", []), recorder.num_frames),
-                )
-                summary.update(status="completed", num_frames=recorder.num_frames,
-                               num_actions=recorder.num_actions, reason="route_finished")
+                timing = follower.alignment(events, recorder.num_frames)
+                recorder.finish(status="completed", reason="route_finished",
+                                alignment=align(timing, events, instruction))
+                recorder.close()
+                writer.commit(row)
+                result.episodes.append(dict(row, instruction_ids=[row["instruction_id"]],
+                                            status="completed", num_frames=recorder.num_frames,
+                                            num_actions=recorder.num_actions, reason="route_finished"))
             except Exception as error:
                 route_error = CaptureError(world_id, route_id, error)
                 alignment = None
@@ -224,16 +189,6 @@ def capture_from_data(
                         recorder.finish(status="aborted", reason=str(error), alignment=alignment)
                     except Exception as cleanup_error:
                         route_error.cleanup_errors.append("episode metadata: " + str(cleanup_error))
-                else:
-                    summary["episode_path"] = None
-                summary.update(status="aborted", reason=str(error),
-                               num_frames=recorder.num_frames if recorder is not None else 0,
-                               num_actions=recorder.num_actions if recorder is not None else 0)
-                result.episodes.append(summary)
-                try:
-                    _save_index(result)
-                except Exception as cleanup_error:
-                    route_error.cleanup_errors.append("batch index: " + str(cleanup_error))
                 raise route_error from error
             finally:
                 if recorder is not None:
@@ -243,8 +198,7 @@ def capture_from_data(
                         if route_error is None:
                             raise
                         route_error.cleanup_errors.append("recorder close: " + str(cleanup_error))
-            result.episodes.append(summary)
-            _save_index(result)
+        writer.finish()
     finally:
         if owned_backend:
             active_error = sys.exc_info()[1]

@@ -72,7 +72,7 @@ class EpisodeRecorder:
         # 先序列化元信息，避免不支持的数据类型导致创建半成品目录。
         self.metadata: Dict[str, Any] = json.loads(_json_text(deepcopy(metadata)))
         self.output_dir = Path(output_dir).expanduser().resolve()
-        self.episode_path = self.output_dir / "episode.json"
+        self.capture_path = self.output_dir / "capture.json"
         self.num_frames = 0
         self.num_actions = 0
         self._closed = False
@@ -86,7 +86,7 @@ class EpisodeRecorder:
             (self.output_dir / "frames").mkdir()
             self._states = (self.output_dir / "states.jsonl").open("x", encoding="utf-8", newline="\n")
             self._actions = (self.output_dir / "actions.jsonl").open("x", encoding="utf-8", newline="\n")
-            _atomic_json(self.episode_path, self._summary("recording", None, None))
+            _atomic_json(self.capture_path, self._summary("recording", None, None))
         except BaseException:
             self._close_streams()
             raise
@@ -103,7 +103,7 @@ class EpisodeRecorder:
             "states_path": "states.jsonl",
             "actions_path": "actions.jsonl",
             "transition_convention": "frame_t -- action_t --> frame_t+1",
-            "alignment": alignment,
+            "alignment_path": "alignment.json" if alignment is not None else None,
         }
 
     def _ensure_writable(self) -> None:
@@ -237,7 +237,7 @@ class EpisodeRecorder:
         if self._finished:
             if status != self._status:
                 raise RuntimeError("The episode has already been finalized as " + str(self._status))
-            return self.episode_path
+            return self.capture_path
         if self._closed:
             raise RuntimeError("The episode recorder is closed.")
         if not isinstance(status, str) or not status or status == "recording":
@@ -249,9 +249,11 @@ class EpisodeRecorder:
         for stream in (self._states, self._actions):
             if stream is not None:
                 stream.flush()
-        _atomic_json(self.episode_path, self._summary(status, reason or self._failure, alignment))
+        if alignment is not None:
+            _atomic_json(self.output_dir / "alignment.json", alignment)
+        _atomic_json(self.capture_path, self._summary(status, reason or self._failure, alignment))
         self._finished, self._status = True, status
-        return self.episode_path
+        return self.capture_path
 
     def _close_streams(self) -> None:
         try:

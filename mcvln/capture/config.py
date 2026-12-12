@@ -46,6 +46,7 @@ class CaptureConfig:
     warmup_steps: int = 20
     route_ids: Optional[List[str]] = None
     backend_factory: Optional[str] = None
+    variant_id: int = 0
 
     def __post_init__(self) -> None:
         base = Path(self.map_dir).expanduser().resolve()
@@ -53,7 +54,7 @@ class CaptureConfig:
         self.world_dir = _resolve(self.world_dir, base, "world")
         self.routes_path = _resolve(self.routes_path, base, "routes/routes.json")
         self.instructions_path = _resolve(self.instructions_path, base, "instructions/instructions.json")
-        self.output_dir = _resolve(self.output_dir, base, "capture")
+        self.output_dir = _resolve(self.output_dir, base, "dataset")
         for name in ("render_width", "render_height", "max_steps", "max_steps_without_progress"):
             if getattr(self, name) <= 0:
                 raise ValueError(name + " must be positive.")
@@ -73,6 +74,8 @@ class CaptureConfig:
                 raise ValueError(name + " must not exceed 180 degrees.")
         if self.route_ids is not None:
             self.route_ids = [str(value) for value in self.route_ids]
+        if type(self.variant_id) is not int or self.variant_id < 0:
+            raise ValueError("variant_id must be a nonnegative integer.")
 
     @classmethod
     def from_map_dir(cls, map_dir: PathInput, **kwargs: Any) -> CaptureConfig:

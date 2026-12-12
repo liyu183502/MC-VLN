@@ -27,7 +27,7 @@ python -m generation verify-map --map-dir ../../output/maps/demo
 | `walkable_map` | `voxels.npz`、`manifest.json` | `walkable_map.json` |
 | `route_generation` | `walkable_map.json`、`manifest.json` | `routes/routes.json`（完整长路线）、`routes/generation_report.json`（生成报告） |
 | `instruction` | `manifest.json`、`routes/routes.json` | `instructions/instructions.json`（英文导航指令） |
-| `capture` | `world/`、`routes/routes.json`、`instructions/instructions.json` | `capture/index.json` 和逐路线的 RGB 帧、位姿、动作、指令对齐记录 |
+| `capture` | 地图元信息、体素、可通行地图、`world/`、路线和指令 | [数据集](../dataset/README.md)的 `dataset/index.jsonl`、共享世界、参考路线与采集结果 |
 
 上面的示例地图位于仓库的 `output/maps/demo/`。从**仓库根目录**运行以下命令，路线命令会在缺少 `walkable_map.json` 时先生成它，再采样完整长路线。
 

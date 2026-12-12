@@ -27,9 +27,13 @@ def _manifest(path):
     require(manifest.keys() == keys and manifest["schema_version"] == 1 and
             manifest["minecraft_version"] == "1.16.5" and manifest["data_version"] == DATA_VERSION,
             "invalid manifest schema/version")
-    require(manifest["topology"] in TOPOLOGIES and manifest["theme"] in THEMES, "invalid theme/topology")
     require(re.fullmatch("[0-9a-f]{64}", manifest["library_jar_sha256"]), "invalid library JAR digest")
-    require(manifest["files"] == {"world_dir": "world", "voxels_path": "voxels.npz"}, "invalid files")
+    require(manifest["files"] in ({"world_dir": name, "voxels_path": "voxels.npz"}
+                                  for name in ("world", "save")), "invalid files")
+    # A dataset may include plaza_grid saves even when the local generator predates that layout.
+    saved_grid = manifest["files"]["world_dir"] == "save" and manifest["topology"] == "plaza_grid"
+    require((manifest["topology"] in TOPOLOGIES or saved_grid) and manifest["theme"] in THEMES,
+            "invalid theme/topology")
     spec, world = manifest["spec"], manifest["world"]
     require(spec.keys() == {"building_count", "quota", "style", "surface_y", "road_block", "border_margin",
                             "safe_lava"}, "missing or unexpected spec fields")
@@ -71,7 +75,7 @@ def _level(path, manifest, grid, road):
     lo, hi = world["bounds"]["min"], world["bounds"]["max"]
     y = world["surface_y"]
     spawn = world["spawn_pos"]
-    with (path / "world" / "level.dat").open("rb") as stream:
+    with (path / manifest["files"]["world_dir"] / "level.dat").open("rb") as stream:
         data = read_root(stream)["Data"]
     settings = data["WorldGenSettings"]
     generator = settings["dimensions"]["minecraft:overworld"]["generator"]
@@ -164,12 +168,12 @@ def _buildings(manifest, by_id, segments):
                 f"footprint spacing: {a['instance_id']} and {b['instance_id']}")
 
 
-def _regions(path, world, grid, ids):
+def _regions(save, world, grid, ids):
     lo, size = world["bounds"]["min"], world["bounds"]["size"]
     chunk_min, chunk_max = world["chunk_bounds"]["min_chunk"], world["chunk_bounds"]["max_chunk"]
     expected = {(x, z) for x in range(chunk_min[0], chunk_max[0]+1)
                 for z in range(chunk_min[1], chunk_max[1]+1)}
-    for file in sorted((path / "world" / "region").glob("*.mca")):
+    for file in sorted((save / "region").glob("*.mca")):
         for (cx, cz), decoded in decode_region_blocks(file, ids, size[1]):
             require((cx, cz) in expected, f"unexpected chunk {(cx, cz)}")
             expected.remove((cx, cz))
@@ -193,7 +197,7 @@ def verify_generated_map(map_dir):
         by_id = {b["instance_id"]: b for b in manifest["buildings"]}
         segments = _roads(manifest, by_id, grid, road)
         _buildings(manifest, by_id, segments)
-        _regions(path, world, grid, ids)
+        _regions(path / manifest["files"]["world_dir"], world, grid, ids)
     except (AttributeError, KeyError, IndexError, TypeError) as exc:
         raise ValueError(f"invalid map field: {exc}") from exc
     return dict(status="ok", seed=manifest["seed"], topology=manifest["topology"], theme=manifest["theme"],
