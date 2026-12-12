@@ -31,7 +31,7 @@ from __future__ import annotations
 import hashlib
 import json
 import random
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from os import PathLike
 from pathlib import Path
 from secrets import randbits
@@ -235,6 +235,57 @@ def _check_probability(combine_probability: float) -> None:
         raise ValueError("combine_probability must be between 0 and 1.")
 
 
+def _edge_matches(
+    window: Sequence[Record], groups: Sequence[Tuple[str, Record]],
+) -> List[_GroupMatch]:
+    """把一条边归纳成行走和终点动作，保留原事件窗口供采集对齐。"""
+    follow = window[0]
+    if follow["type"] != "FOLLOW":
+        raise ValueError("An anchor interval must start with a FOLLOW event")
+    end = window[-1]["path_span"][1]
+    target = next((e for e in window if e["type"] in ("JUNCTION", "ARRIVE")
+                   and e["route_index"] == end), None)
+    # 每段最多提及一处可指称的地标。路口同位置的地标用于限定路口，
+    # 不把它说成到达路口前已经经过的建筑。
+    landmarks = [e for e in window if e["type"] == "PASS_BUILDING"
+                 and e["slots"]["building_ref"] != "the building"]
+    landmark = landmarks[-1] if landmarks else None
+    # 正常路线在每个路口设锚点。兼容跨过中间路口的稀疏锚点路线，
+    # 依次描述沿途动作，避免只保留末尾的路口或停止动作。
+    road = follow["slots"]["road_ref"]
+    for event in window:
+        if event["route_index"] >= end:
+            break
+        if event is landmark:
+            road += " past " + event["slots"]["building_ref"]
+        elif event["type"] == "JUNCTION":
+            junction = event["slots"]["junction_ref"]
+            direction = event["slots"]["direction"]
+            if direction == "straight":
+                road += f" straight through {junction}"
+            else:
+                road += f" to {junction}, turn {direction}, then follow the road"
+
+    singles, combined = _matching_groups([follow, target] if target else [follow], 0, groups)
+    matches = combined if target else singles
+    # 同一条普通道路上连续直行时，直接说路口动作，避免每句重复 Follow the road。
+    if target and road == "the road" and follow["metadata"]["position"] == "continue":
+        actions, _ = _matching_groups([target], 0, groups)
+        matches = actions or matches
+    result = []
+    for match in matches:
+        slots = dict(match.slots)
+        if "road_ref" in slots:
+            slots["road_ref"] = road
+        if landmark and landmark["route_index"] == end:
+            if "junction_ref" in slots:
+                slots["junction_ref"] += " by " + landmark["slots"]["building_ref"]
+            elif "road_ref" in slots:
+                slots["road_ref"] += " past " + landmark["slots"]["building_ref"]
+        result.append(replace(match, consume=len(window), slots=slots))
+    return result
+
+
 def _render_records(
     events: Sequence[Record], templates: Record, *,
     world_id: str, route_id: str, seed: int, variant_id: int,
@@ -247,12 +298,20 @@ def _render_records(
     cursor = 0
 
     while cursor < len(events):
-        singles, combinations = _matching_groups(events, cursor, groups)
-        use_combination = bool(combinations) and (
-            combine_probability == 1.0
-            or (combine_probability > 0.0 and rng.random() < combine_probability)
-        )
-        candidates = combinations if use_combination else singles
+        edge = events[cursor].get("metadata", {}).get("edge_index")
+        if edge is not None:
+            end = cursor + 1
+            while end < len(events) and events[end].get("metadata", {}).get("edge_index") == edge:
+                end += 1
+            candidates = _edge_matches(events[cursor:end], groups)
+        else:
+            # 兼容没有锚点区间的历史事件文件。
+            singles, combinations = _matching_groups(events, cursor, groups)
+            use_combination = bool(combinations) and (
+                combine_probability == 1.0
+                or (combine_probability > 0.0 and rng.random() < combine_probability)
+            )
+            candidates = combinations if use_combination else singles
         if not candidates:
             raise TemplateMatchError(cursor, events[cursor])
         match = candidates[0] if len(candidates) == 1 else rng.choice(candidates)
@@ -295,8 +354,8 @@ def render_instruction(
     """生成一个英文版本，接受 NavigationEvent 或事件字典。
 
     templates 为 load_templates() 返回的字典，省略时读取默认模板文件。
-    组合仅匹配当前游标起的相邻窗口；概率为 0 时全部单独表达，为 1 时
-    只要存在适用组合就采用组合。组和模板的条件在选句前全部筛选完成。
+    带 metadata.edge_index 的事件按相邻锚点分段，每段固定一句。
+    缺少分段信息的历史事件才使用 combine_probability 概率组合。
 
     每个组在当前候选集合内不放回选句，用完后重新洗牌。不同轮次、不同
     候选集合或不同 variant 之间可能重复，不承诺所有版本的文字互不相同。

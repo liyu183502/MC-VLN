@@ -48,8 +48,8 @@ class InstructionConfig:
     独立随机状态由后续语言生成模块根据这个基础种子派生。
 
     num_variants 是每条路线生成的英文版本数，默认 1，版本从 0 编号。
-    combine_probability 是相邻事件可以组合时采用组合模板的概率：
-    0 表示使用单事件模板，1 表示有匹配组合时优先采用组合模板。
+    路线有锚点区间时每段固定生成一句。combine_probability 仅控制
+    缺少区间信息的旧数据中相邻事件的组合概率。
     """
 
     map_dir: PathInput

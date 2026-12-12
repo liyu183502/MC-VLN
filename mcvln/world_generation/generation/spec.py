@@ -19,11 +19,11 @@ TOPOLOGIES = ("plaza_hub", "crossroads", "multi_cluster")
 class WorldSpec:
     output_dir: Path
     library: Path = DEFAULT_OUTPUT
-    seed: int | None = None
-    topology: str = "auto"
-    theme: str = "auto"
-    style: str | None = None
-    building_count: int = 10
+    seed: int | None = 42
+    topology: str = "plaza_hub"
+    theme: str = "single_style"
+    style: str | None = "plains"
+    building_count: int = 60
     quota: dict = field(default_factory=dict)
     surface_y: int = 4
     road_block: str = "minecraft:grass_path"

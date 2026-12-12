@@ -38,6 +38,7 @@ from __future__ import annotations
 
 from collections import defaultdict
 from dataclasses import asdict, dataclass, field, is_dataclass
+from itertools import accumulate
 from math import atan2, degrees
 from typing import Any, Dict, Iterable, List, Mapping, Optional, Sequence, Tuple, Union
 
@@ -331,7 +332,39 @@ def _node_visits(
     return {key: sorted(set(value)) for key, value in visits.items()}
 
 
-def _road_spans(route: Record, visits: Mapping[str, Sequence[int]], scene: SceneContext) -> List[Tuple[int, int, str]]:
+def _edge_ends(route: Record, path: Sequence[Point3], lookup: Mapping[str, Record]) -> List[int]:
+    """按访问顺序定位相邻锚点。道路名称、沿途建筑和语言模板都不决定分段。"""
+    ids = route.get("anchor_ids") or []
+    if "edge_distances" in route:
+        distances = route["edge_distances"]
+        if any(type(d) is not int or d < 1 for d in distances):
+            raise ValueError("edge_distances must contain positive step counts")
+        if ids and len(ids) != len(distances) + 1:
+            raise ValueError("edge_distances must have one entry per adjacent anchor pair")
+        ends = list(accumulate(distances))
+        if sum(distances) != len(path) - 1:
+            raise ValueError("edge_distances do not cover path_world")
+        return ends
+    if len(ids) < 2:
+        return []
+    # 旧路线可能只给出有序锚点和路径。按路径顺序查找，避免回访时选到第一次经过的位置。
+    ends = []
+    prev = 0
+    for anchor_id in ids[1:-1]:
+        anchor = lookup.get(str(anchor_id), {})
+        index = anchor.get("route_index")
+        if index is None:
+            pos = _position(anchor)
+            index = next((i for i in range(prev + 1, len(path) - 1) if _xz(path[i]) == pos), None)
+        if type(index) is not int or not prev < index < len(path) - 1:
+            raise ValueError(f"Cannot locate intermediate anchor {anchor_id!r} in path order")
+        ends.append(index)
+        prev = index
+    return ends + [len(path) - 1]
+
+
+def _road_spans(route: Record, visits: Mapping[str, Sequence[int]], scene: SceneContext,
+                edge_ends: Sequence[int]) -> List[Tuple[int, int, str]]:
     explicit = route.get("segment_visits")
     if explicit:
         return sorted(
@@ -340,16 +373,13 @@ def _road_spans(route: Record, visits: Mapping[str, Sequence[int]], scene: Scene
         )
     spans = []
     cursor = 0
-    if "edge_distances" in route:
-        distances = route["edge_distances"]
+    if "edge_distances" in route and "road_segment_ids" in route:
         segments = route["road_segment_ids"]
-        if len(distances) != len(segments) or any(type(d) is not int or d < 1 for d in distances):
+        if len(edge_ends) != len(segments):
             raise ValueError("edge_distances must contain one positive step count per road segment")
-        for segment_id, distance in zip(segments, distances):
-            spans.append((cursor, cursor + distance, str(segment_id)))
-            cursor += distance
-        if cursor != len(route["path_world"]) - 1:
-            raise ValueError("edge_distances do not cover path_world")
+        for segment_id, end in zip(segments, edge_ends):
+            spans.append((cursor, end, str(segment_id)))
+            cursor = end
         return spans
     for segment_id in route.get("road_segment_ids", []):
         segment_id = str(segment_id)
@@ -592,7 +622,8 @@ def extract_events(
     path = [tuple(float(value) for value in point) for point in route["path_world"]]
     lookup = _anchor_lookup(route, anchors)
     visits = _node_visits(route, path, scene, lookup)
-    spans = _road_spans(route, visits, scene)
+    edge_ends = _edge_ends(route, path, lookup)
+    spans = _road_spans(route, visits, scene, edge_ends)
     start = _resolve_target(route.get("start_anchor_id"), _xz(path[0]), scene, lookup, route.get("start_building_id"))
     goal = _resolve_target(route.get("goal_anchor_id"), _xz(path[-1]), scene, lookup, route.get("goal_building_id"))
 
@@ -606,10 +637,21 @@ def extract_events(
 
     events = []
     cursor = 0
-    for mark in marks:
-        events.extend(_follow_events(cursor, mark.route_index, path, spans, scene))
-        events.append(mark)
-        cursor = mark.route_index
+    mark_index = 0
+    for edge_index, end in enumerate(edge_ends or [len(path) - 1]):
+        first = len(events)
+        # 终点上的转向和建筑都归入到达该点的这一段，下一段从新的 FOLLOW 开始。
+        while mark_index < len(marks) and marks[mark_index].route_index <= end:
+            mark = marks[mark_index]
+            events.extend(_follow_events(cursor, mark.route_index, path, spans, scene))
+            events.append(mark)
+            cursor = mark.route_index
+            mark_index += 1
+        events.extend(_follow_events(cursor, end, path, spans, scene))
+        cursor = end
+        if edge_ends:
+            for event in events[first:]:
+                event.metadata["edge_index"] = edge_index
     for index, event in enumerate(events, 1):
         event.event_id = "event_{:04d}".format(index)
     return events

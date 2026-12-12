@@ -23,15 +23,15 @@ class RouteConfig:
     feet_y: int
 
     # 路线生成参数
-    num_routes: int = 100
-    seed: int = 20261210
-    min_steps: int = 20
-    max_steps: int = 200
+    num_routes: int = 10
+    seed: int = 42
+    min_steps: int = 400
+    max_steps: int = 500
     min_anchors: int = 3
-    max_anchors: int = 8
+    max_anchors: int = 128
 
     # 采样与约束
-    max_sampling_attempts: int = 100
+    max_sampling_attempts: int = 1000
     max_search_states: int = 10000
     max_connector_distance: int = 3
     no_revisit_anchors: bool = True

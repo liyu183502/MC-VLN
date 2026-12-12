@@ -12,9 +12,9 @@
   },
   "matching_contract": {
     "event_model": "NavigationEvent.to_dict()",
-    "event_window": "从当前事件开始，按原有顺序取相邻事件；禁止跳过中间事件。",
+    "event_window": "每个锚点区间提取行走和末端动作来匹配模板，沿途地标可融入槽位。旧数据无区间时按相邻事件匹配。",
     "event_types": "与 group.event_types 按位置精确匹配。",
-    "consumption": "消耗数量为 len(group.event_types)；组合输出后不再单独输出已消耗的事件。",
+    "consumption": "有锚点区间时一次消耗该段全部事件，否则消耗 len(group.event_types) 个事件。",
     "conditions": "组条件与模板条件全部同时成立；field 为点分隔字段路径，值须属于 one_of。",
     "bindings": "event_offset 从 0 开始，相对于当前事件窗口；field 仅作字段读取，不执行表达式。",
     "required_bindings": "bindings 声明的字段必须是已提供的非空字符串；缺少时该组不适用。",
@@ -32,7 +32,7 @@
       "variant_id"
     ],
     "combination_probability_source": "InstructionConfig.combine_probability",
-    "combination": "存在可用组合组时按配置概率选择组合；否则选择当前事件的单事件组。",
+    "combination": "有锚点区间时固定每段一句，仅无区间的旧数据使用组合概率。",
     "record": [
       "template_id",
       "event_id"

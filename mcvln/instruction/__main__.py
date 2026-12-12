@@ -81,7 +81,7 @@ def _build_parser() -> argparse.ArgumentParser:
     )
     parser.add_argument(
         "--combine-probability", type=_probability, default=0.5,
-        help="Probability of using an applicable adjacent-event combination, from 0 to 1 inclusive.",
+        help="Legacy routes without anchor intervals only. Anchored routes always use one sentence per edge.",
     )
     parser.add_argument(
         "--json-stdout", action="store_true",

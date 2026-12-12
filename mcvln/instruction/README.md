@@ -1,6 +1,6 @@
 # MC-VLN Instruction
 
-将同一世界中的完整长路线转换为英文导航指令，输出有序导航事件、多个语言版本及句子与路线的对应关系。
+对路线生成器输出的每对相邻锚点生成一句英文导航指令。每个语言版本保留完整路线的 `text`，其中 `sentences[i]` 指导从 `anchor_ids[i]` 走到 `anchor_ids[i+1]`，包括到达该点时的转向或停止动作。57 个锚点对应 56 句。
 
 第一版按上游世界、路线和语义信息正确的前提工作，不重复执行通行性、可见性或回放核验。
 本模块直接读取 `manifest.json` 和路线数据，无需再次读取可通行地图、体素数组或 Minecraft 存档。
@@ -41,7 +41,7 @@
 ### 命令行
 
 ```shell
-python -m mcvln.instruction --map-dir output/maps/demo --seed 42 --num-variants 3 --combine-probability 0.5
+python -m mcvln.instruction --map-dir output/maps/demo --seed 42 --num-variants 3
 ```
 
 生成完成后，读取 `output/maps/demo/instructions/instructions.json`。
@@ -56,7 +56,7 @@ python -m mcvln.instruction --map-dir output/maps/demo --seed 42 --num-variants 
 | `--output-dir` | 默认 `instructions`。 |
 | `--seed` | 省略时生成并记录一个实际基础种子；`0` 是有效种子。 |
 | `--num-variants` | 默认 `1`，每条路线生成的版本数，至少为 `1`。 |
-| `--combine-probability` | 默认 `0.5`，范围 `[0, 1]`。 |
+| `--combine-probability` | 仅无锚点区间的旧数据使用，默认 `0.5`，范围 `[0, 1]`。 |
 | `--json-stdout` | 使用 JSON 输出成功回执。 |
 
 路径约定：`map_dir` 相对构造配置时的工作目录解析；其他显式相对路径均相对 `map_dir` 解析。
@@ -72,7 +72,6 @@ config = InstructionConfig.from_map_dir(
     "output/maps/demo",
     seed=42,
     num_variants=3,
-    combine_probability=0.5,
 )
 result = generate_instructions(config)
 print(result.num_routes, result.num_instructions, result.output_path)
@@ -117,6 +116,7 @@ result.save()
 | --- | --- |
 | `world_id` | 路线所属世界；缺失时采用下面的回退规则。 |
 | `start_anchor_id`、`goal_anchor_id` | 起终点关联。 |
+| `anchor_ids` | 路线依次经过的锚点，包括走直线的入户岔口。 |
 | `road_segment_ids` | 按行进顺序提供经过的道路段。 |
 | `edge_distances` | 路线模块输出的逐段移动步数，与道路段一一对应。累加后得到每段在 `path_world` 上的起止下标。 |
 | `anchors`、`anchor_visits` | 路线内锚点记录，可含 `route_index`。 |
@@ -174,7 +174,11 @@ FOLLOW 填充点事件之间的区间。建筑“经过”使用前后关系和�
 `road_ref`、`junction_ref`、`building_ref`、`goal_ref` 均为完整名词短语，`direction` 仅在转向模板中填写 left/right。
 以 Continue 或 Keep following 开头的组合模板限定在 `position=continue`；入口表达仅匹配 `building_entrance`。
 
-## 6. 随机选择与组合
+## 6. 分段与模板选择
+
+按 `edge_distances` 的累积步数切分区间，即使同名道路上两个锚点之间没有转向，也单独生成一句。缺少步数时，可根据有序 `anchor_ids` 及锚点的 `route_index` 或位置定位区间。相邻区间共享边界坐标，边界上的路口和建筑事件只归入到达该点的区间。
+
+每个区间保留全部原始事件并标记从 0 开始的 `metadata.edge_index`。句子的 `event_ids` 和 `event_span` 覆盖这段中的全部事件。每句最多选择一个有具体称呼的沿途地标，优先使用靠近区间终点的地标，例如 “Turn left at the next intersection by the farm.”。不单独生成经过建筑的句子。生成阶段没有核验第一人称可见性。
 
 基础种子、`world_id`、`route_id`、`variant_id` 共同派生局部随机状态，`variant_id` 从 `0` 开始。
 在相同输入、模板与实现下，可重放同一版本；其他路线的生成顺序和全局 random 状态不影响该路线结果。
@@ -183,9 +187,7 @@ FOLLOW 填充点事件之间的区间。建筑“经过”使用前后关系和�
 每条 instruction 内，按模板组及当前候选 ID 集合维护独立洗牌队列；队列取完后再洗牌。
 不同轮次、不同候选集合或不同版本之间允许重复，不保证所有版本文本互不相同。
 
-组合仅消费当前位置开始的相邻事件，不跨过 PASS 等中间事件，也不重排事件。
-概率为 `0` 时使用单事件表达；为 `1` 时存在适用组合就使用组合；其他值按概率选择。
-组合消费的事件不会再单独表达，终点不会因此重复生成停止句。
+对于锚点路线，随机种子和版本只影响措辞。没有 `edge_distances` 和可用的有序锚点序列时，沿用旧版相邻事件组合逻辑。
 
 ## 7. 输出结构与对应关系
 
